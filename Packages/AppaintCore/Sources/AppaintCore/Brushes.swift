@@ -521,9 +521,11 @@ public final class StrokeSession {
         let n = max(4, min(28, Int(style.size / 1.3)))
         bristles = (0..<n).map { i in
             let offset = (Double(i) + 0.5) / Double(n) - 0.5
-            return (offset + Double.random(in: -0.15...0.15, using: &rng) / Double(n),
-                    Double.random(in: 0.55...1, using: &rng),
-                    Double.random(in: -0.22...0.22, using: &rng))
+            return (
+                offset + Double.random(in: -0.15...0.15, using: &rng) / Double(n),
+                Double.random(in: 0.55...1, using: &rng),
+                Double.random(in: -0.22...0.22, using: &rng)
+            )
         }
     }
 

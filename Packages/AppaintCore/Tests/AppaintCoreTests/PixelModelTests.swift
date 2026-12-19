@@ -246,7 +246,10 @@ final class CompositorTests: XCTestCase {
         // Large composites take the parallel path.
         cache.updateAll()
         XCTAssertEqual(cache.bitmap.color(at: 299, 299), white)
-        doc.restore(Document.Snapshot(size: PixelSize(width: 5, height: 5), layers: [Layer(name: "x", bitmap: Bitmap(size: PixelSize(width: 5, height: 5), color: blue))], activeLayerIndex: 0))
+        doc.restore(
+            Document.Snapshot(
+                size: PixelSize(width: 5, height: 5), layers: [Layer(name: "x", bitmap: Bitmap(size: PixelSize(width: 5, height: 5), color: blue))],
+                activeLayerIndex: 0))
         XCTAssertEqual(cache.update(.zero), PixelRect(x: 0, y: 0, width: 5, height: 5))
         XCTAssertEqual(cache.bitmap.color(at: 4, 4), blue)
     }

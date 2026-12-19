@@ -603,7 +603,8 @@ public final class Editor {
             f.replaceSource(ImageOps.flip(f.source, flip), frame: f.frame)
             if let outline = floatingOutline {
                 let w = CGFloat(f.source.width), h = CGFloat(f.source.height)
-                var t = flip == .horizontal
+                var t =
+                    flip == .horizontal
                     ? CGAffineTransform(a: -1, b: 0, c: 0, d: 1, tx: w, ty: 0) : CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: h)
                 floatingOutline = outline.copy(using: &t)
             }

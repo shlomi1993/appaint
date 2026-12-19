@@ -63,7 +63,8 @@ extension Editor {
             guard let f = document.floating else { return }
             let old = f.frame
             let r = Editor.resizedRect(start.cgRect, handle: h, to: e.location, keepAspect: e.shift)
-            f.frame = PixelRect(x: Int(r.minX.rounded()), y: Int(r.minY.rounded()), width: max(1, Int(r.width.rounded())), height: max(1, Int(r.height.rounded())))
+            f.frame = PixelRect(
+                x: Int(r.minX.rounded()), y: Int(r.minY.rounded()), width: max(1, Int(r.width.rounded())), height: max(1, Int(r.height.rounded())))
             if f.frame != old {
                 invalidate(old.union(f.frame))
                 overlayChanged()
@@ -92,7 +93,8 @@ extension Editor {
             s.points[s.points.count - 1] = e.shift ? constrainTo45(from: prev, to: e.location) : e.location
             updateShape(s)
         case .textCreate(let start):
-            textEdit?.rect = CGRect(x: min(start.x, e.location.x), y: min(start.y, e.location.y), width: abs(e.location.x - start.x), height: abs(e.location.y - start.y))
+            textEdit?.rect = CGRect(
+                x: min(start.x, e.location.x), y: min(start.y, e.location.y), width: abs(e.location.x - start.x), height: abs(e.location.y - start.y))
             overlayChanged()
         case .textMove(let start, let rect):
             textEdit?.rect = rect.offsetBy(dx: (e.location.x - start.x).rounded(), dy: (e.location.y - start.y).rounded())

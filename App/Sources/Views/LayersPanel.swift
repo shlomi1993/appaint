@@ -15,10 +15,14 @@ struct LayersPanel: View {
             HStack {
                 Text("Layers").font(.headline)
                 Spacer()
-                Button { model.editor.addLayer() } label: { Image(systemName: "plus") }
-                    .buttonStyle(.borderless)
-                    .help("New layer (⇧⌘N)")
-                    .accessibilityLabel("Add layer")
+                Button {
+                    model.editor.addLayer()
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .buttonStyle(.borderless)
+                .help("New layer (⇧⌘N)")
+                .accessibilityLabel("Add layer")
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 8)
@@ -43,17 +47,29 @@ struct LayersPanel: View {
             Divider()
             opacityControl
             HStack(spacing: 14) {
-                Button { model.editor.duplicateLayer(model.document.activeLayerIndex) } label: { Image(systemName: "plus.square.on.square") }
-                    .help("Duplicate layer (⌘J)")
-                    .accessibilityLabel("Duplicate layer")
-                Button { model.editor.mergeDown(model.document.activeLayerIndex) } label: { Image(systemName: "arrow.down.square") }
-                    .help("Merge down")
-                    .accessibilityLabel("Merge down")
-                    .disabled(model.document.activeLayerIndex == 0)
-                Button { model.editor.deleteLayer(model.document.activeLayerIndex) } label: { Image(systemName: "trash") }
-                    .help("Delete layer")
-                    .accessibilityLabel("Delete layer")
-                    .disabled(layers.count < 2)
+                Button {
+                    model.editor.duplicateLayer(model.document.activeLayerIndex)
+                } label: {
+                    Image(systemName: "plus.square.on.square")
+                }
+                .help("Duplicate layer (⌘J)")
+                .accessibilityLabel("Duplicate layer")
+                Button {
+                    model.editor.mergeDown(model.document.activeLayerIndex)
+                } label: {
+                    Image(systemName: "arrow.down.square")
+                }
+                .help("Merge down")
+                .accessibilityLabel("Merge down")
+                .disabled(model.document.activeLayerIndex == 0)
+                Button {
+                    model.editor.deleteLayer(model.document.activeLayerIndex)
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .help("Delete layer")
+                .accessibilityLabel("Delete layer")
+                .disabled(layers.count < 2)
             }
             .buttonStyle(.borderless)
             .padding(8)

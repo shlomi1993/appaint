@@ -187,7 +187,9 @@ final class HistoryTests: XCTestCase {
         let doc = Document(size: PixelSize(width: 100, height: 100))
         let h = History(byteLimit: 100_000)
         for i in 0..<10 {
-            h.push(PixelPatch(name: "\(i)", layer: doc.activeLayer, rect: PixelRect(x: 0, y: 0, width: 100, height: 100), before: [UInt32](repeating: 0, count: 10_000)))
+            h.push(
+                PixelPatch(
+                    name: "\(i)", layer: doc.activeLayer, rect: PixelRect(x: 0, y: 0, width: 100, height: 100), before: [UInt32](repeating: 0, count: 10_000)))
         }
         XCTAssertLessThanOrEqual(h.totalBytes, 100_000)
         XCTAssertEqual(h.undoStack.count, 2)
@@ -220,8 +222,10 @@ final class HistoryTests: XCTestCase {
     func testCompositeOfPatchesReportsUnion() {
         let doc = Document(size: PixelSize(width: 10, height: 10))
         let l = doc.activeLayer
-        let a = PixelPatch(name: "a", layer: l, rect: PixelRect(x: 0, y: 0, width: 2, height: 2), before: l.bitmap.readPixels(PixelRect(x: 0, y: 0, width: 2, height: 2)))
-        let b = PixelPatch(name: "b", layer: l, rect: PixelRect(x: 5, y: 5, width: 2, height: 2), before: l.bitmap.readPixels(PixelRect(x: 5, y: 5, width: 2, height: 2)))
+        let a = PixelPatch(
+            name: "a", layer: l, rect: PixelRect(x: 0, y: 0, width: 2, height: 2), before: l.bitmap.readPixels(PixelRect(x: 0, y: 0, width: 2, height: 2)))
+        let b = PixelPatch(
+            name: "b", layer: l, rect: PixelRect(x: 5, y: 5, width: 2, height: 2), before: l.bitmap.readPixels(PixelRect(x: 5, y: 5, width: 2, height: 2)))
         XCTAssertEqual(CompositeCommand(name: "c", commands: [a, b]).undo(doc), PixelRect(x: 0, y: 0, width: 7, height: 7))
     }
 }

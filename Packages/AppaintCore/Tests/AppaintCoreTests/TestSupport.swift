@@ -30,7 +30,9 @@ extension Bitmap {
         var rng = SplitMix64(seed: seed)
         let b = Bitmap(width: w, height: h)
         for i in 0..<b.count {
-            let c = RGBA8(r: .random(in: 0...255, using: &rng), g: .random(in: 0...255, using: &rng), b: .random(in: 0...255, using: &rng), a: .random(in: 0...255, using: &rng))
+            let c = RGBA8(
+                r: .random(in: 0...255, using: &rng), g: .random(in: 0...255, using: &rng), b: .random(in: 0...255, using: &rng),
+                a: .random(in: 0...255, using: &rng))
             b.pixels[i] = c.premultiplied
         }
         return b

@@ -33,11 +33,12 @@ extension EditorModel {
         panel.isExtensionHidden = false
         let base = fileURL?.deletingPathExtension().lastPathComponent ?? "Untitled"
         panel.nameFieldStringValue = base + "." + options.format.fileExtension
-        let accessory = NSHostingView(rootView: ExportAccessory(options: options) { format in
-            panel.allowedContentTypes = [format.utType]
-            let name = (panel.nameFieldStringValue as NSString).deletingPathExtension
-            panel.nameFieldStringValue = name + "." + format.fileExtension
-        })
+        let accessory = NSHostingView(
+            rootView: ExportAccessory(options: options) { format in
+                panel.allowedContentTypes = [format.utType]
+                let name = (panel.nameFieldStringValue as NSString).deletingPathExtension
+                panel.nameFieldStringValue = name + "." + format.fileExtension
+            })
         accessory.frame = NSRect(x: 0, y: 0, width: 420, height: 64)
         panel.accessoryView = accessory
         guard let window = canvas?.window else { return }

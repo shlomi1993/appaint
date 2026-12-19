@@ -15,7 +15,8 @@ final class ShapeTests: XCTestCase {
 
     func testOnePixelOutlineOnHalfPixelRect() {
         let b = Bitmap(width: 10, height: 10)
-        ShapeRenderer.draw(ShapeSpec(kind: .rectangle, rect: CGRect(x: 2.5, y: 2.5, width: 5, height: 5), outline: .solid, outlineColor: black, lineWidth: 1), into: b)
+        ShapeRenderer.draw(
+            ShapeSpec(kind: .rectangle, rect: CGRect(x: 2.5, y: 2.5, width: 5, height: 5), outline: .solid, outlineColor: black, lineWidth: 1), into: b)
         // Core Graphics coverage can land one step short of opaque on exact pixel edges.
         for i in 2...7 {
             for (x, y) in [(i, 2), (i, 7), (2, i), (7, i)] {
@@ -39,7 +40,8 @@ final class ShapeTests: XCTestCase {
     func testEveryShapeRendersInsideItsBox() {
         let canvas = PixelRect(x: 0, y: 0, width: 120, height: 120)
         for kind in ShapeKind.allCases {
-            var spec = ShapeSpec(kind: kind, rect: CGRect(x: 20, y: 20, width: 80, height: 60), outline: .solid, fill: .solid, outlineColor: black, fillColor: red, lineWidth: 3)
+            var spec = ShapeSpec(
+                kind: kind, rect: CGRect(x: 20, y: 20, width: 80, height: 60), outline: .solid, fill: .solid, outlineColor: black, fillColor: red, lineWidth: 3)
             if kind == .line { spec.points = [P(20, 20), P(100, 80)] }
             if kind == .curve { spec.points = [P(20, 80), P(40, 0), P(80, 120), P(100, 20)] }
             if kind == .polygon { spec.points = [P(20, 20), P(100, 30), P(60, 80)] }
@@ -77,12 +79,14 @@ final class ShapeTests: XCTestCase {
     func testOutlineAndFillStylesAllDraw() {
         for outline in OutlineStyle.allCases where outline != .none {
             let b = Bitmap(width: 60, height: 60)
-            ShapeRenderer.draw(ShapeSpec(kind: .oval, rect: CGRect(x: 5, y: 5, width: 50, height: 50), outline: outline, outlineColor: blue, lineWidth: 6), into: b)
+            ShapeRenderer.draw(
+                ShapeSpec(kind: .oval, rect: CGRect(x: 5, y: 5, width: 50, height: 50), outline: outline, outlineColor: blue, lineWidth: 6), into: b)
             XCTAssertGreaterThan(b.paintedCount, 100, outline.displayName)
         }
         for fill in FillStyle.allCases where fill != .none {
             let b = Bitmap(width: 60, height: 60)
-            ShapeRenderer.draw(ShapeSpec(kind: .rectangle, rect: CGRect(x: 5, y: 5, width: 50, height: 50), outline: .none, fill: fill, fillColor: red), into: b)
+            ShapeRenderer.draw(
+                ShapeSpec(kind: .rectangle, rect: CGRect(x: 5, y: 5, width: 50, height: 50), outline: .none, fill: fill, fillColor: red), into: b)
             XCTAssertGreaterThan(b.paintedCount, 300, fill.displayName)
             XCTAssertFalse(fill.displayName.isEmpty)
         }
@@ -158,7 +162,9 @@ final class BrushTests: XCTestCase {
 
     func testHalfStrengthEraser() {
         let b = Bitmap(size: PixelSize(width: 10, height: 10), color: red)
-        let s = StrokeSession(style: StrokeStyle(kind: .eraser, color: .black, size: 4, eraserStrength: 0.5), target: b, backup: Bitmap(size: b.size), scratch: Bitmap(size: b.size))
+        let s = StrokeSession(
+            style: StrokeStyle(kind: .eraser, color: .black, size: 4, eraserStrength: 0.5), target: b, backup: Bitmap(size: b.size),
+            scratch: Bitmap(size: b.size))
         s.begin(at: P(5, 5))
         s.finish()
         XCTAssertEqual(Int(b.color(at: 5, 5).a), 128, accuracy: 3)
@@ -219,7 +225,8 @@ final class BrushTests: XCTestCase {
     func testStrokeIsClippedToSelection() {
         let b = Bitmap(width: 20, height: 20)
         let clip = Selection.rectangle(PixelRect(x: 0, y: 0, width: 10, height: 20), canvasSize: b.size)
-        let s = StrokeSession(style: StrokeStyle(kind: .pencil, color: red, size: 1), target: b, backup: Bitmap(size: b.size), scratch: Bitmap(size: b.size), clip: clip)
+        let s = StrokeSession(
+            style: StrokeStyle(kind: .pencil, color: red, size: 1), target: b, backup: Bitmap(size: b.size), scratch: Bitmap(size: b.size), clip: clip)
         s.begin(at: P(2, 5))
         s.add(P(18, 5))
         s.finish()
@@ -262,7 +269,9 @@ final class TextTests: XCTestCase {
         style.bold = true
         style.italic = true
         let deco = TextRenderer.render("Abc", style: style, color: black, background: nil, size: PixelSize(width: 100, height: 40))
-        let plain = TextRenderer.render("Abc", style: TextStyle(fontName: "Helvetica", pointSize: 20, alignment: .center), color: black, background: nil, size: PixelSize(width: 100, height: 40))
+        let plain = TextRenderer.render(
+            "Abc", style: TextStyle(fontName: "Helvetica", pointSize: 20, alignment: .center), color: black, background: nil,
+            size: PixelSize(width: 100, height: 40))
         XCTAssertGreaterThan(deco.paintedCount, plain.paintedCount)
     }
 

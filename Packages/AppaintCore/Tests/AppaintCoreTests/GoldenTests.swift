@@ -61,8 +61,9 @@ final class GoldenTests: XCTestCase {
 
     func testShapes() throws {
         for kind in ShapeKind.allCases {
-            var spec = ShapeSpec(kind: kind, rect: CGRect(x: 10, y: 8, width: 76, height: 52), outline: .solid, fill: kind.isFillable ? .solid : .none,
-                                 outlineColor: .black, fillColor: RGBA8(r: 0xFF, g: 0xC9, b: 0x0E), lineWidth: 3)
+            var spec = ShapeSpec(
+                kind: kind, rect: CGRect(x: 10, y: 8, width: 76, height: 52), outline: .solid, fill: kind.isFillable ? .solid : .none,
+                outlineColor: .black, fillColor: RGBA8(r: 0xFF, g: 0xC9, b: 0x0E), lineWidth: 3)
             switch kind {
             case .line: spec.points = [CGPoint(x: 8, y: 60), CGPoint(x: 88, y: 8)]
             case .curve: spec.points = [CGPoint(x: 8, y: 50), CGPoint(x: 30, y: -10), CGPoint(x: 60, y: 90), CGPoint(x: 88, y: 20)]
@@ -78,8 +79,9 @@ final class GoldenTests: XCTestCase {
     func testOutlineAndFillStyles() throws {
         for style in OutlineStyle.allCases where style != .none {
             let fill = FillStyle(rawValue: style.rawValue) ?? .none
-            let spec = ShapeSpec(kind: .oval, rect: CGRect(x: 8, y: 8, width: 80, height: 52), outline: style, fill: fill,
-                                 outlineColor: RGBA8(r: 0xED, g: 0x1C, b: 0x24), fillColor: RGBA8(r: 0x00, g: 0xA2, b: 0xE8), lineWidth: 8)
+            let spec = ShapeSpec(
+                kind: .oval, rect: CGRect(x: 8, y: 8, width: 80, height: 52), outline: style, fill: fill,
+                outlineColor: RGBA8(r: 0xED, g: 0x1C, b: 0x24), fillColor: RGBA8(r: 0x00, g: 0xA2, b: 0xE8), lineWidth: 8)
             let b = Bitmap(size: PixelSize(width: 96, height: 68), color: .white)
             ShapeRenderer.draw(spec, into: b)
             try assertGolden(b, named: "style-\(style.rawValue)")
@@ -87,8 +89,9 @@ final class GoldenTests: XCTestCase {
     }
 
     func testRotatedShape() throws {
-        let spec = ShapeSpec(kind: .rightArrow, rect: CGRect(x: 18, y: 14, width: 60, height: 40), rotation: .pi / 6, outline: .solid, fill: .solid,
-                             outlineColor: .black, fillColor: RGBA8(r: 0x22, g: 0xB1, b: 0x4C), lineWidth: 2)
+        let spec = ShapeSpec(
+            kind: .rightArrow, rect: CGRect(x: 18, y: 14, width: 60, height: 40), rotation: .pi / 6, outline: .solid, fill: .solid,
+            outlineColor: .black, fillColor: RGBA8(r: 0x22, g: 0xB1, b: 0x4C), lineWidth: 2)
         let b = Bitmap(size: PixelSize(width: 96, height: 68), color: .white)
         ShapeRenderer.draw(spec, into: b)
         try assertGolden(b, named: "shape-rotated-arrow")

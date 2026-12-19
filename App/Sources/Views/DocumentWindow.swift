@@ -35,11 +35,13 @@ struct DocumentWindow: View {
         }
         .frame(minWidth: 820, minHeight: 520)
         .focusedSceneObject(model)
-        .background(WindowAccessor { window in
-            model.hostDocument = NSDocumentController.shared.document(for: window)
-            window.tabbingMode = .preferred
-            window.setAccessibilityLabel("Appaint")
-        })
+        .background(
+            WindowAccessor { window in
+                model.hostDocument = NSDocumentController.shared.document(for: window)
+                window.tabbingMode = .preferred
+                window.setAccessibilityLabel("Appaint")
+            }
+        )
         .onAppear {
             model.fileURL = fileURL
             model.refreshFileInfo()
@@ -69,12 +71,20 @@ struct DocumentWindow: View {
                     Label("Save", systemImage: "square.and.arrow.down")
                 }
                 .help("Save (⌘S)")
-                Button { model.undo() } label: { Label("Undo", systemImage: "arrow.uturn.backward") }
-                    .help("Undo (⌘Z)")
-                    .disabled(!model.editor.canUndo)
-                Button { model.redo() } label: { Label("Redo", systemImage: "arrow.uturn.forward") }
-                    .help("Redo (⇧⌘Z)")
-                    .disabled(!model.editor.canRedo)
+                Button {
+                    model.undo()
+                } label: {
+                    Label("Undo", systemImage: "arrow.uturn.backward")
+                }
+                .help("Undo (⌘Z)")
+                .disabled(!model.editor.canUndo)
+                Button {
+                    model.redo()
+                } label: {
+                    Label("Redo", systemImage: "arrow.uturn.forward")
+                }
+                .help("Redo (⇧⌘Z)")
+                .disabled(!model.editor.canRedo)
             }
         }
         .animation(.easeInOut(duration: 0.15), value: model.showLayers)
