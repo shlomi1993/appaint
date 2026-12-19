@@ -12,7 +12,7 @@ let package = Package(
         .testTarget(
             name: "AppaintCoreTests",
             dependencies: ["AppaintCore"],
-            resources: [.copy("Golden")]
+            exclude: ["Golden"]
         ),
     ]
 )

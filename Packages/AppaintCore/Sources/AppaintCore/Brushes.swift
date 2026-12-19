@@ -442,41 +442,58 @@ public final class StrokeSession {
         return max(1.5, style.size * 0.22)
     }
 
-    private func nib(at p: CGPoint, pressure: Double) -> PixelRect {
+    /// Corners of the flat nib at `p`: a thin rectangle along the nib vector.
+    private func nibCorners(at p: CGPoint, pressure: Double) -> [CGPoint] {
         let v = nibVector(pressure)
-        let ctx = scratch.context
-        ctx.saveGState()
-        ctx.setFillColor(style.color.opaque.cgColor)
-        ctx.setStrokeColor(style.color.opaque.cgColor)
-        ctx.setLineWidth(nibThickness)
-        ctx.setLineCap(.round)
-        ctx.move(to: CGPoint(x: p.x - v.dx, y: p.y - v.dy))
-        ctx.addLine(to: CGPoint(x: p.x + v.dx, y: p.y + v.dy))
-        ctx.strokePath()
-        ctx.restoreGState()
-        let pad = abs(v.dx) + abs(v.dy) + nibThickness + 2
-        return PixelRect(enclosing: CGRect(x: p.x - pad, y: p.y - pad, width: 2 * pad, height: 2 * pad))
+        let len = max(0.001, hypot(v.dx, v.dy))
+        let t = nibThickness / 2
+        let n = CGVector(dx: -v.dy / len * t, dy: v.dx / len * t)
+        return [
+            CGPoint(x: p.x - v.dx - n.dx, y: p.y - v.dy - n.dy), CGPoint(x: p.x + v.dx - n.dx, y: p.y + v.dy - n.dy),
+            CGPoint(x: p.x + v.dx + n.dx, y: p.y + v.dy + n.dy), CGPoint(x: p.x - v.dx + n.dx, y: p.y - v.dy + n.dy),
+        ]
     }
 
-    /// Sweeps the flat nib from `a` to `b`: the quad between the two nib positions, plus a
-    /// stroked nib at the end so thin directions still show.
-    private func nibSweep(from a: CGPoint, to b: CGPoint, p0: Double, p1: Double) -> PixelRect {
-        let va = nibVector(p0), vb = nibVector(p1)
+    /// Fills the convex hull of `points` on the scratch buffer and returns its pixel bounds.
+    private func fillHull(_ points: [CGPoint]) -> PixelRect {
+        let hull = StrokeSession.convexHull(points)
+        guard hull.count >= 3 else { return .zero }
         let ctx = scratch.context
         ctx.saveGState()
         ctx.setFillColor(style.color.opaque.cgColor)
-        ctx.move(to: CGPoint(x: a.x - va.dx, y: a.y - va.dy))
-        ctx.addLine(to: CGPoint(x: a.x + va.dx, y: a.y + va.dy))
-        ctx.addLine(to: CGPoint(x: b.x + vb.dx, y: b.y + vb.dy))
-        ctx.addLine(to: CGPoint(x: b.x - vb.dx, y: b.y - vb.dy))
+        ctx.addLines(between: hull)
         ctx.closePath()
         ctx.fillPath()
         ctx.restoreGState()
-        let r1 = nib(at: b, pressure: p1)
-        let pad = max(abs(va.dx) + abs(va.dy), abs(vb.dx) + abs(vb.dy)) + nibThickness + 2
-        let box = CGRect(
-            x: min(a.x, b.x) - pad, y: min(a.y, b.y) - pad, width: abs(a.x - b.x) + 2 * pad, height: abs(a.y - b.y) + 2 * pad)
-        return PixelRect(enclosing: box).union(r1)
+        let xs = hull.map(\.x), ys = hull.map(\.y)
+        return PixelRect(enclosing: CGRect(x: xs.min()! - 1, y: ys.min()! - 1, width: xs.max()! - xs.min()! + 2, height: ys.max()! - ys.min()! + 2))
+    }
+
+    /// Monotone-chain convex hull, counter-clockwise.
+    static func convexHull(_ points: [CGPoint]) -> [CGPoint] {
+        let pts = points.sorted { $0.x == $1.x ? $0.y < $1.y : $0.x < $1.x }
+        guard pts.count >= 3 else { return pts }
+        func cross(_ o: CGPoint, _ a: CGPoint, _ b: CGPoint) -> Double { (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x) }
+        var lower: [CGPoint] = [], upper: [CGPoint] = []
+        for p in pts {
+            while lower.count >= 2 && cross(lower[lower.count - 2], lower[lower.count - 1], p) <= 0 { lower.removeLast() }
+            lower.append(p)
+        }
+        for p in pts.reversed() {
+            while upper.count >= 2 && cross(upper[upper.count - 2], upper[upper.count - 1], p) <= 0 { upper.removeLast() }
+            upper.append(p)
+        }
+        return Array(lower.dropLast() + upper.dropLast())
+    }
+
+    private func nib(at p: CGPoint, pressure: Double) -> PixelRect {
+        fillHull(nibCorners(at: p, pressure: pressure))
+    }
+
+    /// Sweeps the flat nib from `a` to `b`: the convex hull of the nib at both ends, which is
+    /// exactly the area a rigid flat nib covers along a straight segment.
+    private func nibSweep(from a: CGPoint, to b: CGPoint, p0: Double, p1: Double) -> PixelRect {
+        fillHull(nibCorners(at: a, pressure: p0) + nibCorners(at: b, pressure: p1))
     }
 
     // MARK: Airbrush
