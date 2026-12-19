@@ -33,9 +33,11 @@ struct StatusBar: View {
             Image(systemName: icon).foregroundStyle(.secondary).accessibilityHidden(true)
             Text(text).lineLimit(1)
         }
+        // macOS doesn't surface accessibilityValue for plain groups, so the reading goes in the
+        // label ("Canvas size: 1152 × 648px").
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(text.isEmpty ? "None" : text)
+        .accessibilityLabel("\(label): \(text.isEmpty ? "none" : text)")
+        .accessibilityIdentifier("status.\(label)")
         .help(label)
     }
 }
