@@ -41,6 +41,7 @@ jobs:
       - name: Build and test (xcodebuild)
         run: |
           set +e
+          mkdir -p build
           xcodebuild -project Appaint.xcodeproj -scheme Appaint -configuration Debug \
             -derivedDataPath build/DerivedData -resultBundlePath build/Test.xcresult test 2>&1 | tee build/xcodebuild.log
           status=${PIPESTATUS[0]}
