@@ -1,1 +1,183 @@
 # Appaint
+
+A native macOS paint app modeled on the modern Windows 11 Paint (the 2023+ version with layers,
+transparency, dark mode and the compact toolbar). Same layout and behavior, built with Apple's
+frameworks and drawn with original icons.
+
+![Appaint in light mode](docs/screenshots/appaint-light.png)
+
+<details>
+<summary>Dark mode</summary>
+
+![Appaint in dark mode](docs/screenshots/appaint-dark.png)
+
+</details>
+
+Appaint is an independent project. It is not affiliated with or endorsed by Microsoft. It uses
+no Microsoft icons, bitmaps, fonts or sounds.
+
+## Features
+
+- **Documents**: new blank canvas (1152 × 648, white), open and save PNG, JPEG, BMP, GIF, TIFF
+  and HEIC; Export with format and JPEG quality; Import to Canvas; Print; Open Recent; native
+  title bar with edited state, rename, move and Revert To; tabs.
+- **Canvas**: resize by dragging the edge handles, Image Properties (pixels, inches or
+  centimeters at 96 DPI), Resize and Skew, rotate 90° left or right and 180°, flip, crop to
+  selection.
+- **Selection**: rectangle and free-form, select all, invert, delete, move, nudge with arrow keys,
+  resize with handles, ⌥-drag to duplicate, transparent selection, cut, copy and paste through
+  the system pasteboard (paste grows the canvas when needed).
+- **Tools**: pencil, fill (exact-match flood fill), text (font, size, bold, italic, underline,
+  strikethrough, alignment, background fill; editable in place until committed), eraser (erases
+  to transparent, with adjustable strength), color picker, magnifier.
+- **Brushes**: brush, calligraphy brush, calligraphy pen, airbrush, oil brush, crayon, marker,
+  natural pencil and watercolor. All are antialiased and respond to tablet pressure.
+- **Shapes**: all 23 of Paint's shapes. A shape stays editable (move, resize, rotate) until you
+  commit it. Seven outline and fill styles; Shift constrains proportions and angles.
+- **Size**: 1, 3, 5 and 8 px presets plus a 1–248 px slider beside the canvas that previews the
+  size.
+- **Colors**: color 1 and color 2 (left and right click, or Control-click), Paint's 20-color
+  palette, 10 custom slots, an Edit Colors dialog (hue and saturation field, RGB, HSV, hex), and
+  the color picker.
+- **Layers**: add, delete, duplicate, reorder by dragging, rename, hide, opacity, merge down,
+  flatten. Layers are flattened when saving.
+- **View**: zoom 12.5%–1600% (slider, buttons, presets, ⌘+ and ⌘−, pinch, ⌘-scroll), fit to
+  window, actual size, rulers, gridlines, status bar (cursor, selection size, canvas size, file
+  size, zoom), full screen.
+- **Undo and redo** for every operation, with a memory limit you can set in Settings.
+- **Remove Background** using Apple's Vision subject lift (on device).
+- **Drag and drop**: drop an image on the canvas to paste it, or on the Dock icon to open it.
+- **macOS integration**: light and dark mode (or a fixed theme in Settings), menu bar with macOS
+  shortcuts, Settings window, About panel, VoiceOver labels.
+- **Security**: App Sandbox, hardened runtime, ad hoc signing.
+
+Appaint leaves out Paint's AI and cloud features (Cocreator, Image Creator, generative fill and
+erase, sign-in) and phone import.
+
+## Requirements
+
+- macOS 14 Sonoma or later. The release build is a universal binary for Apple silicon and Intel.
+- To build: Xcode 16 or later. [XcodeGen](https://github.com/yonaskolb/XcodeGen) is needed only to
+  regenerate the project after changing `project.yml`.
+
+## Build and run
+
+```sh
+git clone https://github.com/shlomi1993/Appaint.git
+cd Appaint
+xcodebuild -project Appaint.xcodeproj -scheme Appaint -configuration Debug \
+    -derivedDataPath build/DerivedData build
+open build/DerivedData/Build/Products/Debug/Appaint.app
+```
+
+You can also open `Appaint.xcodeproj` in Xcode and press ⌘R.
+
+If `xcode-select` points at the Command Line Tools, prefix the commands with
+`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`.
+
+### Release build
+
+```sh
+scripts/build-release.sh          # dist/Appaint-<version>.zip
+scripts/build-release.sh --dmg    # also dist/Appaint-<version>.dmg
+```
+
+The app is ad hoc signed, not notarized. The first time you open a downloaded copy, Control-click
+it in Finder and choose **Open**.
+
+### Tests
+
+```sh
+# Everything: core unit, golden and performance tests plus the UI tests
+xcodebuild -project Appaint.xcodeproj -scheme Appaint -derivedDataPath build/DerivedData test
+
+# Core engine only, with a coverage report (fails below 85% line coverage)
+scripts/coverage.sh --min 85
+
+# Performance budgets in an optimized build
+cd Packages/AppaintCore && swift test -c release -Xswiftc -enable-testing --filter PerformanceTests
+```
+
+UI tests drive the mouse and keyboard. macOS asks for your password the first time. To allow
+automation without the prompt, run once:
+`sudo automationmodetool enable-automationmode-without-authentication`.
+
+Golden images live in `Packages/AppaintCore/Tests/AppaintCoreTests/Golden/` (brushes and shapes)
+and `AppUITests/Golden/` (the save-and-reopen flow). To re-record them after an intended
+rendering change, set `APPAINT_RECORD_GOLDEN=1` (or `TEST_RUNNER_APPAINT_RECORD_GOLDEN=1` for UI
+tests) and review the new images before committing.
+
+### Screenshots and lint
+
+```sh
+scripts/screenshots.sh   # docs/screenshots/appaint-{light,dark}.png, drawn by the app itself
+xcrun swift-format lint --strict -r App AppUITests Packages/AppaintCore/Sources Packages/AppaintCore/Tests scripts
+```
+
+## Project layout
+
+| Path | What it holds |
+|------|---------------|
+| `Packages/AppaintCore` | The engine as a Swift package: bitmaps, compositing, layers, history, brushes, shapes, text, flood fill, selection, image operations, file formats, and the `Editor` that implements every tool. No UI frameworks, fully unit tested. |
+| `App/` | The macOS app: SwiftUI chrome (toolbar, layers panel, status bar, dialogs, menus) and an AppKit canvas view with tiled CALayer rendering. |
+| `AppUITests/` | XCUITest flows. |
+| `project.yml` | The XcodeGen spec that generates `Appaint.xcodeproj`. |
+| `scripts/` | Release, coverage, screenshot and icon scripts. |
+| `docs/` | [Research](docs/research.md), [design](docs/design.md) and the [parity report](docs/parity.md). |
+
+### Why XcodeGen
+
+A macOS app needs an app bundle, entitlements, an asset catalog, an Info.plist with document
+types, and a UI test target. SwiftPM alone can't produce those, so an Xcode project is required.
+Hand-edited `.pbxproj` files are hard to review and merge. XcodeGen generates the project from a
+short, readable `project.yml`. The generated project is committed, so building needs only Xcode,
+and CI checks that the committed project matches the spec. The engine stays a plain Swift
+package, so `swift test` works without Xcode's project at all.
+
+## Keyboard shortcuts
+
+Shortcuts follow macOS conventions where they differ from Windows
+([details](docs/research.md#3-where-macos-conventions-win)).
+
+| Action | Shortcut |
+|--------|----------|
+| New, Open, Save, Save As | ⌘N, ⌘O, ⌘S, ⇧⌘S |
+| Export, Import to Canvas | ⇧⌘E, ⌥⌘I |
+| Print, Page Setup | ⌘P, ⇧⌘P |
+| Image Properties | ⌘E |
+| Undo, Redo | ⌘Z, ⇧⌘Z (or ⌘Y) |
+| Cut, Copy, Paste | ⌘X, ⌘C, ⌘V |
+| Copy Visible Layers | ⇧⌘C |
+| Select All, Deselect, Invert Selection | ⌘A, ⌘D, ⇧⌘I |
+| Delete selection | Delete |
+| Commit the current shape or selection | Esc or Return (click outside a text box to commit text) |
+| Nudge selection or shape | Arrow keys |
+| Duplicate while dragging a selection | ⌥-drag |
+| Crop to Selection | ⇧⌘X |
+| Resize and Skew | ⇧⌘R |
+| Rotate right 90°, left 90° | ⌥⌘R, ⇧⌥⌘L |
+| New Layer, Duplicate Layer, Merge Down | ⇧⌘N, ⌘J, ⌥⌘E |
+| Show or hide the Layers panel | ⌥⌘L |
+| Zoom in, out, actual size, fit | ⌘+, ⌘−, ⌘0, ⌘9 (also pinch and ⌘-scroll) |
+| Rulers, Gridlines, Status Bar | ⌘R, ⌘', ⌘/ |
+| Full screen | ⌃⌘F |
+| Size −1, +1 | [, ] |
+| Swap colors 1 and 2 | X |
+| Tools | P pencil, B fill, T text, E eraser, I color picker, Z magnifier, S select (press again for free-form) |
+| Paint with color 2 | Right-click or Control-click |
+| Constrain shapes, lines and selections | Shift |
+
+## Known limitations
+
+See the [parity report](docs/parity.md) for the full list and the reasons behind each.
+
+- No layered project format. Saving flattens the layers into the chosen image format, as Paint
+  did before 2025.
+- No canvas background tile, Set as Desktop Background or thumbnail window.
+- Text uses macOS fonts. Paint's default font, Segoe UI, is Microsoft's and isn't included.
+- On narrow windows the toolbar scrolls horizontally instead of collapsing groups into menus.
+- Not notarized. Gatekeeper asks for confirmation on first launch.
+
+## License
+
+[MIT](LICENSE) © 2026 Shlomi Ben Shushan
