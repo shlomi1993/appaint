@@ -304,8 +304,11 @@ extension Editor {
         Handle.boxHandles.map { h in (h, CGPoint(x: r.minX + h.unit!.x * r.width, y: r.minY + h.unit!.y * r.height)) }
     }
 
+    /// The nearest handle of `rect` within reach of `p`. Reach shrinks on small rects so their middle still moves.
     func boxHandle(at p: CGPoint, rect: CGRect) -> Handle? {
-        boxHandlePositions(rect).first { $0.1.distance(to: p) <= tolerance }?.0
+        let reach = min(tolerance, max(1.5, min(rect.width, rect.height) / 4))
+        guard let best = boxHandlePositions(rect).min(by: { $0.1.distance(to: p) < $1.1.distance(to: p) }) else { return nil }
+        return best.1.distance(to: p) <= reach ? best.0 : nil
     }
 
     /// The handle under `p`, if any.
