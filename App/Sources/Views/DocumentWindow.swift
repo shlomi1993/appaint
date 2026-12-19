@@ -40,7 +40,6 @@ struct DocumentWindow: View {
                 model.hostDocument = NSDocumentController.shared.document(for: window)
                 window.tabbingMode = .preferred
                 if SnapshotSupport.isAutomatedRun { window.isRestorable = false }
-                window.setAccessibilityLabel("Appaint")
             }
         )
         .onAppear {

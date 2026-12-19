@@ -67,6 +67,7 @@ final class CanvasView: NSView {
         tilesRoot.addSublayer(checkerLayer)
 
         registerForDraggedTypes([.fileURL, .png, .tiff])
+        setAccessibilityElement(true)
         setAccessibilityRole(.image)
         setAccessibilityLabel("Canvas")
         setAccessibilityIdentifier("canvas")

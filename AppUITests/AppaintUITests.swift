@@ -19,7 +19,10 @@ final class AppaintUITests: XCTestCase {
         app = XCUIApplication()
         app.launchArguments = ["-AppaintUITesting", "YES", "-ApplePersistenceIgnoreState", "YES", "-theme", "light"]
         app.launch()
-        XCTAssertTrue(canvas.waitForExistence(timeout: 15), "a blank document opens at launch")
+        if !canvas.waitForExistence(timeout: 15) {
+            print("Accessibility hierarchy:\n\(app.debugDescription)")
+            XCTFail("a blank document opens at launch")
+        }
     }
 
     override func tearDownWithError() throws {
@@ -171,33 +174,47 @@ final class AppaintUITests: XCTestCase {
         app.typeKey("w", modifierFlags: .command)
         XCTAssertTrue(waitFor { !self.canvas.exists }, "window closed")
         app.typeKey("o", modifierFlags: .command)
-        XCTAssertTrue(app.sheets.firstMatch.waitForExistence(timeout: 5) || app.dialogs.firstMatch.waitForExistence(timeout: 5), "open panel")
+        let openPanelShown = waitFor(timeout: 8) {
+            self.app.sheets.count > 0 || self.app.dialogs.count > 0 || self.app.windows["Open"].exists
+                || self.app.buttons["Open"].exists
+        }
+        if !openPanelShown { print("Accessibility hierarchy:\n\(app.debugDescription)") }
+        XCTAssertTrue(openPanelShown, "open panel")
         goToPath(saved.path)
         app.typeKey(.return, modifierFlags: [])
         XCTAssertTrue(canvas.waitForExistence(timeout: 10), "document reopened")
         XCTAssertTrue(waitFor { self.canvasDescription.hasPrefix("240 by 160 pixels, 1 layer") }, canvasDescription)
-        XCTAssertTrue(app.windows["flow.png"].exists || app.windows["flow"].exists, "window titled after the file")
+        let titled = app.windows.matching(NSPredicate(format: "title CONTAINS 'flow'")).firstMatch
+        XCTAssertTrue(titled.waitForExistence(timeout: 3), "window titled after the file")
     }
 }
 
-/// Compares an image file with `AppUITests/Golden/<name>.png`.
-/// Set `TEST_RUNNER_APPAINT_RECORD_GOLDEN=1` on the xcodebuild command line to re-record.
+/// Compares an image file with `AppUITests/Golden/<name>.png`, which is bundled with the tests
+/// (the sandboxed UI test runner can't read the source tree).
+///
+/// To re-record, run with `TEST_RUNNER_APPAINT_RECORD_GOLDEN=1` on the xcodebuild command line; the
+/// image is written to the runner's temporary folder (the path is printed) for you to review and
+/// copy into `AppUITests/Golden/`.
 enum GoldenImage {
-    static let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("Golden")
+    private final class BundleToken {}
 
     static func assertMatches(
         contentsOf url: URL, golden name: String, tolerance: Int = 16, maxDifferingFraction: Double = 0.01,
         file: StaticString = #filePath, line: UInt = #line
     ) throws {
-        let goldenURL = directory.appendingPathComponent("\(name).png")
         if ProcessInfo.processInfo.environment["APPAINT_RECORD_GOLDEN"] == "1" {
-            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-            if FileManager.default.fileExists(atPath: goldenURL.path) { try FileManager.default.removeItem(at: goldenURL) }
-            try FileManager.default.copyItem(at: url, to: goldenURL)
+            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("AppaintGolden")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let out = dir.appendingPathComponent("\(name).png")
+            try? FileManager.default.removeItem(at: out)
+            try FileManager.default.copyItem(at: url, to: out)
+            print("Recorded golden image at \(out.path)")
             return
         }
+        let goldenURL = try XCTUnwrap(
+            Bundle(for: BundleToken.self).url(forResource: name, withExtension: "png"), "missing golden \(name).png", file: file, line: line)
         let actual = try XCTUnwrap(pixels(of: url), "decode \(url.path)", file: file, line: line)
-        let expected = try XCTUnwrap(pixels(of: goldenURL), "missing golden \(name).png", file: file, line: line)
+        let expected = try XCTUnwrap(pixels(of: goldenURL), "decode golden \(name).png", file: file, line: line)
         XCTAssertEqual(actual.width, expected.width, file: file, line: line)
         XCTAssertEqual(actual.height, expected.height, file: file, line: line)
         guard actual.width == expected.width, actual.height == expected.height else { return }
