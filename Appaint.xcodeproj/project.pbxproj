@@ -15,6 +15,7 @@
 		47114C2FBB0237BE62EB6F1B /* PaintDocument.swift in Sources */ = {isa = PBXBuildFile; fileRef = E59DD9F37BEB6D07689F1CA1 /* PaintDocument.swift */; };
 		4CBC335A8EDF76D9D03382A2 /* Dialogs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E8916E9A14F6074D38AA8FE /* Dialogs.swift */; };
 		629F5318B196D32476FECDBA /* Previews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5BD1ECEB7BC960271257A139 /* Previews.swift */; };
+		6CA374DD89002892D938A1EB /* AppaintFeatureUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 205E7546A74E6F0E2B5C3CF0 /* AppaintFeatureUITests.swift */; };
 		7742B714583E24B9A2FB1592 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75962ADA9EF02CE4BC9D360F /* SettingsView.swift */; };
 		7C1F3A5B809D62FE569D3425 /* AppaintCore in Frameworks */ = {isa = PBXBuildFile; productRef = 45927E3FAADE780E21C276DD /* AppaintCore */; };
 		7F0352D93177087F00B34D53 /* AppaintApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 734B02F6145D907795CE09DA /* AppaintApp.swift */; };
@@ -42,6 +43,7 @@
 
 /* Begin PBXFileReference section */
 		03A5F623609C045A14814A22 /* LayersPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LayersPanel.swift; sourceTree = "<group>"; };
+		205E7546A74E6F0E2B5C3CF0 /* AppaintFeatureUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppaintFeatureUITests.swift; sourceTree = "<group>"; };
 		206F441C6FDCA94405D23AB0 /* AppaintUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppaintUITests.swift; sourceTree = "<group>"; };
 		3B0CFD40F707B9E6C140EBA4 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4E8916E9A14F6074D38AA8FE /* Dialogs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dialogs.swift; sourceTree = "<group>"; };
@@ -81,6 +83,7 @@
 		1616BE05A0F4B3B60219994D /* AppUITests */ = {
 			isa = PBXGroup;
 			children = (
+				205E7546A74E6F0E2B5C3CF0 /* AppaintFeatureUITests.swift */,
 				206F441C6FDCA94405D23AB0 /* AppaintUITests.swift */,
 				570F980782B153E9FD3579F5 /* Golden */,
 			);
@@ -312,6 +315,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6CA374DD89002892D938A1EB /* AppaintFeatureUITests.swift in Sources */,
 				1C49F02703CDB28665C8F88B /* AppaintUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

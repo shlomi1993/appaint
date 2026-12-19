@@ -198,7 +198,10 @@ final class RulerView: NSView {
     init(orientation: Orientation) {
         self.orientation = orientation
         super.init(frame: .zero)
-        setAccessibilityElement(false)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.ruler)
+        setAccessibilityLabel(orientation == .horizontal ? "Horizontal ruler" : "Vertical ruler")
+        setAccessibilityIdentifier(orientation == .horizontal ? "ruler.horizontal" : "ruler.vertical")
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
