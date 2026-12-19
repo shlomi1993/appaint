@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode / SwiftPM build products
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcresult
+
+# Release artifacts
+dist/
+*.dmg
+Appaint-*.zip
+
+# Local tooling
+.dist/
+*.profraw
+*.profdata
+
+# Secrets
+.env
+*.p12
+*.mobileprovision
