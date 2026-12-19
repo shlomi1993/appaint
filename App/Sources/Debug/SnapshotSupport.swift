@@ -14,6 +14,23 @@ enum SnapshotSupport {
     static var demoRequested: Bool { UserDefaults.standard.bool(forKey: "AppaintDemo") }
     static var snapshotName: String? { UserDefaults.standard.string(forKey: "AppaintSnapshot") }
 
+    /// True for scripted runs (demo, snapshot, UI tests): they must not leave documents or
+    /// window state behind, or the next launch would ask to keep or reopen them.
+    nonisolated static var isAutomatedRun: Bool {
+        let d = UserDefaults.standard
+        return d.bool(forKey: "AppaintDemo") || d.string(forKey: "AppaintSnapshot") != nil
+            || ProcessInfo.processInfo.arguments.contains("-AppaintUITesting")
+    }
+
+    /// Discards every open document without saving, then quits.
+    static func discardDocumentsAndQuit() {
+        for document in NSDocumentController.shared.documents {
+            document.updateChangeCount(.changeCleared)
+            document.close()
+        }
+        NSApp.terminate(nil)
+    }
+
     static func scheduleIfRequested(model: EditorModel) {
         guard demoRequested || snapshotName != nil else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
@@ -21,10 +38,8 @@ enum SnapshotSupport {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 if let name = snapshotName, let window = model.canvas?.window {
                     model.canvas?.flushTiles()
-                    NSLog("AppaintSnapshot zoom=%f window=%@ content=%@", model.zoom, NSStringFromRect(window.frame),
-                          NSStringFromSize(model.canvas?.enclosingScrollView?.contentSize ?? .zero))
                     capture(window, name: name)
-                    NSApp.terminate(nil)
+                    discardDocumentsAndQuit()
                 }
             }
         }
@@ -36,9 +51,10 @@ enum SnapshotSupport {
         frameView.displayIfNeeded()
         let scale = window.backingScaleFactor
         let size = frameView.bounds.size
-        guard let rep = NSBitmapImageRep(
-            bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale), bitsPerSample: 8,
-            samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
+        guard
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale), bitsPerSample: 8,
+                samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)
         else { return }
         rep.size = size
         NSGraphicsContext.saveGraphicsState()

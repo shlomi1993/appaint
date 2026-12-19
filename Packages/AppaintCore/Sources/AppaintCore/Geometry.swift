@@ -122,8 +122,9 @@ public func constrainTo45(from origin: CGPoint, to p: CGPoint) -> CGPoint {
     let length = hypot(dx, dy)
     guard length > 0 else { return p }
     let angle = (atan2(dy, dx) / (.pi / 4)).rounded() * (.pi / 4)
-    if abs(cos(angle)) < 1e-9 { return CGPoint(x: origin.x, y: origin.y + length * sin(angle)) }
-    if abs(sin(angle)) < 1e-9 { return CGPoint(x: origin.x + length * cos(angle), y: origin.y) }
+    // Axis snaps project onto the axis, so the end stays in the cursor's row or column.
+    if abs(cos(angle)) < 1e-9 { return CGPoint(x: origin.x, y: p.y) }
+    if abs(sin(angle)) < 1e-9 { return CGPoint(x: p.x, y: origin.y) }
     // Diagonals keep the larger extent so the line reaches the cursor's row or column.
     let d = max(abs(dx), abs(dy))
     return CGPoint(x: origin.x + d * (dx < 0 ? -1 : 1), y: origin.y + d * (dy < 0 ? -1 : 1))

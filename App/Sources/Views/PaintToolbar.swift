@@ -455,9 +455,11 @@ struct ColorsGroup: View {
 
     private func swatch(_ color: RGBA8, name: String) -> some View {
         ColorSwatch(color: color)
-            .overlay(ClickCatcher(
-                left: { model.pickColor(color, secondary: model.activeSlot == .secondary) },
-                right: { model.pickColor(color, secondary: true) }))
+            .overlay(
+                ClickCatcher(
+                    left: { model.pickColor(color, secondary: model.activeSlot == .secondary) },
+                    right: { model.pickColor(color, secondary: true) })
+            )
             .help(name)
             .accessibilityElement()
             .accessibilityLabel(name)

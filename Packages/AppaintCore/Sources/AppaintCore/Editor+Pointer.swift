@@ -63,7 +63,8 @@ extension Editor {
             guard let f = document.floating else { return }
             let old = f.frame
             let r = Editor.resizedRect(start.cgRect, handle: h, to: e.location, keepAspect: e.shift)
-            f.frame = PixelRect(x: Int(r.minX.rounded()), y: Int(r.minY.rounded()), width: max(1, Int(r.width.rounded())), height: max(1, Int(r.height.rounded())))
+            f.frame = PixelRect(
+                x: Int(r.minX.rounded()), y: Int(r.minY.rounded()), width: max(1, Int(r.width.rounded())), height: max(1, Int(r.height.rounded())))
             if f.frame != old {
                 invalidate(old.union(f.frame))
                 overlayChanged()
@@ -92,7 +93,8 @@ extension Editor {
             s.points[s.points.count - 1] = e.shift ? constrainTo45(from: prev, to: e.location) : e.location
             updateShape(s)
         case .textCreate(let start):
-            textEdit?.rect = CGRect(x: min(start.x, e.location.x), y: min(start.y, e.location.y), width: abs(e.location.x - start.x), height: abs(e.location.y - start.y))
+            textEdit?.rect = CGRect(
+                x: min(start.x, e.location.x), y: min(start.y, e.location.y), width: abs(e.location.x - start.x), height: abs(e.location.y - start.y))
             overlayChanged()
         case .textMove(let start, let rect):
             textEdit?.rect = rect.offsetBy(dx: (e.location.x - start.x).rounded(), dy: (e.location.y - start.y).rounded())
@@ -304,8 +306,11 @@ extension Editor {
         Handle.boxHandles.map { h in (h, CGPoint(x: r.minX + h.unit!.x * r.width, y: r.minY + h.unit!.y * r.height)) }
     }
 
+    /// The nearest handle of `rect` within reach of `p`. Reach shrinks on small rects so their middle still moves.
     func boxHandle(at p: CGPoint, rect: CGRect) -> Handle? {
-        boxHandlePositions(rect).first { $0.1.distance(to: p) <= tolerance }?.0
+        let reach = min(tolerance, max(1.5, min(rect.width, rect.height) / 4))
+        guard let best = boxHandlePositions(rect).min(by: { $0.1.distance(to: p) < $1.1.distance(to: p) }) else { return nil }
+        return best.1.distance(to: p) <= reach ? best.0 : nil
     }
 
     /// The handle under `p`, if any.

@@ -7,7 +7,10 @@ struct ResizeSkewDialog: View {
     @ObservedObject var model: EditorModel
     @Environment(\.dismiss) private var dismiss
 
-    enum Mode: String, CaseIterable { case percentage = "Percentage", pixels = "Pixels" }
+    enum Mode: String, CaseIterable {
+        case percentage = "Percentage"
+        case pixels = "Pixels"
+    }
 
     @State private var mode: Mode = .percentage
     @State private var horizontal: Double = 100
@@ -109,7 +112,11 @@ struct ImagePropertiesDialog: View {
     @ObservedObject var model: EditorModel
     @Environment(\.dismiss) private var dismiss
 
-    enum Units: String, CaseIterable { case inches = "Inches", centimeters = "Centimeters", pixels = "Pixels" }
+    enum Units: String, CaseIterable {
+        case inches = "Inches"
+        case centimeters = "Centimeters"
+        case pixels = "Pixels"
+    }
     static let dpi = 96.0
 
     @State private var units: Units = .pixels

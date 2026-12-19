@@ -67,10 +67,19 @@ final class CanvasView: NSView {
         tilesRoot.addSublayer(checkerLayer)
 
         registerForDraggedTypes([.fileURL, .png, .tiff])
+        setAccessibilityElement(true)
         setAccessibilityRole(.image)
         setAccessibilityLabel("Canvas")
+        setAccessibilityIdentifier("canvas")
         setAccessibilityHelp("Drawing area. Use the toolbar to pick a tool.")
         rebuildAll()
+    }
+
+    /// Spoken summary of the image, e.g. "1152 by 648 pixels, 2 layers, Layer 2 active".
+    override func accessibilityValue() -> Any? {
+        guard let doc = model?.editor.document else { return nil }
+        let layers = doc.layers.count == 1 ? "1 layer" : "\(doc.layers.count) layers"
+        return "\(doc.size.width) by \(doc.size.height) pixels, \(layers), \(doc.activeLayer.name) active"
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
@@ -477,7 +486,8 @@ final class CanvasView: NSView {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         let step = flags.contains(.shift) ? 10 : 1
         switch Int(event.keyCode) {
-        case 53: model.editor.escape()  // Esc
+        case 53:
+            model.editor.escape()  // Esc
             return
         case 36, 76:  // Return, Enter
             model.editor.commitPending()
@@ -485,13 +495,17 @@ final class CanvasView: NSView {
         case 51, 117:  // Delete, Forward delete
             model.editor.deleteSelection()
             return
-        case 123: model.editor.nudge(dx: -step, dy: 0)
+        case 123:
+            model.editor.nudge(dx: -step, dy: 0)
             return
-        case 124: model.editor.nudge(dx: step, dy: 0)
+        case 124:
+            model.editor.nudge(dx: step, dy: 0)
             return
-        case 125: model.editor.nudge(dx: 0, dy: step)
+        case 125:
+            model.editor.nudge(dx: 0, dy: step)
             return
-        case 126: model.editor.nudge(dx: 0, dy: -step)
+        case 126:
+            model.editor.nudge(dx: 0, dy: -step)
             return
         default:
             break

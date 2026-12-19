@@ -26,6 +26,7 @@
 		E234FE202F2731C018E671B4 /* SnapshotSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 734C2AA48B83DD5BA270229A /* SnapshotSupport.swift */; };
 		F1F3E7A54A7A7A96C25D433E /* CanvasView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA11FA5A3C473BF6D949E337 /* CanvasView.swift */; };
 		FCB68B5165388346EDB5218F /* Pasteboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E0E9F15ACAE5C54497AEC5 /* Pasteboard.swift */; };
+		FD6DA234FE6C3C5B2C0BF38E /* flow.png in Resources */ = {isa = PBXBuildFile; fileRef = DE2D8A0BF4F414CE5480CA75 /* flow.png */; };
 		FDAD614FE64665C10A441BB5 /* EditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 804E8562933F8D6E89FA0F3E /* EditorModel.swift */; };
 /* End PBXBuildFile section */
 
@@ -57,6 +58,7 @@
 		A2F93C9B27C80A1CD5705EE2 /* CanvasOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasOverlayView.swift; sourceTree = "<group>"; };
 		AA11FA5A3C473BF6D949E337 /* CanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CanvasView.swift; sourceTree = "<group>"; };
 		D3A86495AA0A6076968CFDBC /* Appaint.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Appaint.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		DE2D8A0BF4F414CE5480CA75 /* flow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = flow.png; sourceTree = "<group>"; };
 		E59DD9F37BEB6D07689F1CA1 /* PaintDocument.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaintDocument.swift; sourceTree = "<group>"; };
 		E66FCFE9E791C70B5D773305 /* PaintToolbar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaintToolbar.swift; sourceTree = "<group>"; };
 		E6BA337045D51A1C4B6755E6 /* DocumentWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentWindow.swift; sourceTree = "<group>"; };
@@ -80,6 +82,7 @@
 			isa = PBXGroup;
 			children = (
 				206F441C6FDCA94405D23AB0 /* AppaintUITests.swift */,
+				570F980782B153E9FD3579F5 /* Golden */,
 			);
 			path = AppUITests;
 			sourceTree = "<group>";
@@ -115,6 +118,14 @@
 				AA11FA5A3C473BF6D949E337 /* CanvasView.swift */,
 			);
 			path = Canvas;
+			sourceTree = "<group>";
+		};
+		570F980782B153E9FD3579F5 /* Golden */ = {
+			isa = PBXGroup;
+			children = (
+				DE2D8A0BF4F414CE5480CA75 /* flow.png */,
+			);
+			path = Golden;
 			sourceTree = "<group>";
 		};
 		64B3353988EF755F2EC18031 /* Sources */ = {
@@ -200,6 +211,7 @@
 			buildConfigurationList = 9B07F585558B828739B51577 /* Build configuration list for PBXNativeTarget "AppaintUITests" */;
 			buildPhases = (
 				58358ACC75EC92CAAC3F5CAB /* Sources */,
+				086D87363CF8FE42F73AA88B /* Resources */,
 			);
 			buildRules = (
 			);
@@ -277,6 +289,14 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		086D87363CF8FE42F73AA88B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FD6DA234FE6C3C5B2C0BF38E /* flow.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		5DF8E4FFEC2E6BF23A8DD447 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -421,6 +441,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -509,6 +530,7 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

@@ -1,5 +1,4 @@
-#!/usr/bin/env swift
-// Draws Appaint's original app icon with Core Graphics and writes every size the macOS
+#!/usr/bin/env swift  // Draws Appaint's original app icon with Core Graphics and writes every size the macOS
 // AppIcon set needs. Usage: swift scripts/make-icon.swift <AppIcon.appiconset dir>
 import AppKit
 import CoreGraphics
@@ -92,14 +91,18 @@ func draw(_ ctx: CGContext, _ s: CGFloat) {
     ctx.restoreGState()
 }
 
-struct Entry { let size: Int; let scale: Int }
+struct Entry {
+    let size: Int
+    let scale: Int
+}
 let entries = [16, 32, 128, 256, 512].flatMap { [Entry(size: $0, scale: 1), Entry(size: $0, scale: 2)] }
 var images: [[String: String]] = []
 try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 for e in entries {
     let px = e.size * e.scale
-    let ctx = CGContext(data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0, space: space,
-                        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+    let ctx = CGContext(
+        data: nil, width: px, height: px, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     draw(ctx, CGFloat(px))
     let name = "icon_\(e.size)x\(e.size)\(e.scale == 2 ? "@2x" : "").png"
     let rep = NSBitmapImageRep(cgImage: ctx.makeImage()!)

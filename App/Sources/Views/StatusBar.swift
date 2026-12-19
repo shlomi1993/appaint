@@ -58,10 +58,14 @@ struct ZoomControls: View {
             .fixedSize()
             .accessibilityLabel("Zoom level")
             .accessibilityValue(Self.format(model.zoom))
-            Button { model.zoomStep(-1) } label: { Image(systemName: "minus") }
-                .buttonStyle(.borderless)
-                .help("Zoom out (⌘−)")
-                .accessibilityLabel("Zoom out")
+            Button {
+                model.zoomStep(-1)
+            } label: {
+                Image(systemName: "minus")
+            }
+            .buttonStyle(.borderless)
+            .help("Zoom out (⌘−)")
+            .accessibilityLabel("Zoom out")
             // Logarithmic slider: equal steps feel equal at every zoom.
             Slider(
                 value: Binding(get: { log2(model.zoom) }, set: { model.setZoom(pow(2, $0)) }),
@@ -71,14 +75,22 @@ struct ZoomControls: View {
             .controlSize(.small)
             .accessibilityLabel("Zoom")
             .accessibilityValue(Self.format(model.zoom))
-            Button { model.zoomStep(1) } label: { Image(systemName: "plus") }
-                .buttonStyle(.borderless)
-                .help("Zoom in (⌘+)")
-                .accessibilityLabel("Zoom in")
-            Button { model.zoomToFit() } label: { Image(systemName: "arrow.up.left.and.down.right.magnifyingglass") }
-                .buttonStyle(.borderless)
-                .help("Fit to window (⌘9)")
-                .accessibilityLabel("Fit to window")
+            Button {
+                model.zoomStep(1)
+            } label: {
+                Image(systemName: "plus")
+            }
+            .buttonStyle(.borderless)
+            .help("Zoom in (⌘+)")
+            .accessibilityLabel("Zoom in")
+            Button {
+                model.zoomToFit()
+            } label: {
+                Image(systemName: "arrow.up.left.and.down.right.magnifyingglass")
+            }
+            .buttonStyle(.borderless)
+            .help("Fit to window (⌘9)")
+            .accessibilityLabel("Fit to window")
         }
     }
 
