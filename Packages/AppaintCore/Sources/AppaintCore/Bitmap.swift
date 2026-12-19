@@ -78,10 +78,12 @@ public final class Bitmap {
     }
 
     @inlinable public func pixel(_ x: Int, _ y: Int) -> UInt32 {
-        pixels[y * width + x]
+        assert(x >= 0 && y >= 0 && x < width && y < height, "pixel (\(x), \(y)) outside \(width) × \(height)")
+        return pixels[y * width + x]
     }
 
     @inlinable public func setPixel(_ x: Int, _ y: Int, _ value: UInt32) {
+        assert(x >= 0 && y >= 0 && x < width && y < height, "pixel (\(x), \(y)) outside \(width) × \(height)")
         pixels[y * width + x] = value
     }
 
