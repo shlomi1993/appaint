@@ -41,6 +41,9 @@ final class CanvasView: NSView {
     /// Canvas resize drag (Paint's handles on the canvas edges).
     private(set) var canvasResizeHandle: Handle?
     private(set) var canvasResizePreview: PixelSize?
+    /// Where the resize drag started, in canvas pixels, so the edge moves by the drag distance
+    /// instead of jumping to the cursor (the handle sits a few points outside the edge).
+    private var canvasResizeStart: CGPoint = .zero
 
     var zoom: CGFloat { CGFloat(model?.zoom ?? 1) }
     var canvasSize: PixelSize { model?.document.size ?? PixelSize(width: 1, height: 1) }
@@ -370,6 +373,7 @@ final class CanvasView: NSView {
             model.editor.commitPending()
             canvasResizeHandle = h
             canvasResizePreview = model.document.size
+            canvasResizeStart = viewToCanvas(viewPoint)
             activeButton = button
             return
         }
@@ -393,9 +397,10 @@ final class CanvasView: NSView {
         guard let model, let button = activeButton else { return }
         if let h = canvasResizeHandle {
             let p = viewToCanvas(convert(event.locationInWindow, from: nil))
+            let dx = p.x - canvasResizeStart.x, dy = p.y - canvasResizeStart.y
             var size = model.document.size
-            if h == .right || h == .bottomRight { size.width = max(1, Int(p.x.rounded())) }
-            if h == .bottom || h == .bottomRight { size.height = max(1, Int(p.y.rounded())) }
+            if h == .right || h == .bottomRight { size.width = max(1, Int((Double(size.width) + dx).rounded())) }
+            if h == .bottom || h == .bottomRight { size.height = max(1, Int((Double(size.height) + dy).rounded())) }
             size.width = min(size.width, AppaintCore.Document.maxDimension)
             size.height = min(size.height, AppaintCore.Document.maxDimension)
             canvasResizePreview = size
