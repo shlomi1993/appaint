@@ -27,6 +27,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.removeObject(forKey: SettingsKeys.defaultWidth)
             UserDefaults.standard.removeObject(forKey: SettingsKeys.defaultHeight)
         }
+        // AppKit skips the launch-time untitled document when the app starts without becoming
+        // active (launched from a script or while another app keeps focus). Paint always shows a
+        // canvas, so open one if nothing else did.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            let controller = NSDocumentController.shared
+            if controller.documents.isEmpty && NSApp.windows.allSatisfy({ !$0.isVisible || $0 is NSPanel }) {
+                controller.newDocument(nil)
+            }
+        }
     }
 
     /// Paint opens with a blank canvas; do the same instead of showing an Open panel.

@@ -9,6 +9,8 @@ final class PaintDocument: ReferenceFileDocument {
 
     let initialDocument: AppaintCore.Document
     private var modelStorage: EditorModel?
+    /// The engine behind the model, reachable without the main actor (see `snapshot`).
+    private var editor: Editor?
 
     /// New blank canvas with the default size from Settings (1152 × 648 white, like Paint).
     init() {
@@ -26,17 +28,22 @@ final class PaintDocument: ReferenceFileDocument {
         if let m = modelStorage { return m }
         let m = EditorModel(document: initialDocument)
         modelStorage = m
+        editor = m.editor
         return m
     }
 
-    /// The flattened picture, taken on the main thread; encoding happens in `fileWrapper`.
+    /// The flattened picture; encoding happens in `fileWrapper`.
     struct Snapshot {
         let bitmap: Bitmap
         let quality: Double
     }
 
     func snapshot(contentType: UTType) throws -> Snapshot {
-        let flat: Bitmap = MainActor.assumeIsolated { model.editor.document.flattened() }
+        // SwiftUI calls this on a background queue during NSDocument's asynchronous save, while
+        // AppKit keeps the main thread blocked until the snapshot is taken (the "unblock user
+        // interaction" phase). Nothing can mutate the document meanwhile, so reading it here is
+        // race-free; hopping to the main thread instead would deadlock.
+        let flat = (editor?.document ?? initialDocument).flattened()
         let q = UserDefaults.standard.object(forKey: SettingsKeys.jpegQuality) as? Double ?? 0.9
         return Snapshot(bitmap: flat, quality: q)
     }
