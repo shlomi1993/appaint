@@ -119,8 +119,9 @@ final class SelectionTests: XCTestCase {
         let s = Selection(shape: .freeform([P(0, 0), P(10, 0), P(0, 10)]), canvasSize: size)!
         let piece = s.extract(from: b)
         XCTAssertEqual(piece.size, s.bounds.size)
+        XCTAssertEqual(piece.size, PixelSize(width: 9, height: 9), "pixel centers decide membership")
         XCTAssertEqual(piece.color(at: 0, 0), red)
-        XCTAssertEqual(piece.color(at: 9, 9), clear)
+        XCTAssertEqual(piece.color(at: 8, 8), clear)
         s.clear(in: b)
         XCTAssertEqual(b.color(at: 0, 0), clear)
         XCTAssertEqual(b.color(at: 9, 9), red)

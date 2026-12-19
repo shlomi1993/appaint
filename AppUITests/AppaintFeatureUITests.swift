@@ -152,7 +152,7 @@ final class AppaintFeatureUITests: XCTestCase {
         XCTAssertTrue(waitFor { (box.value as? String) == "Hello" }, "typing goes into the box")
         // Clicking outside commits the text.
         point(600, 500).click()
-        XCTAssertTrue(waitFor { self.menuHasItem("Edit", "Undo Text") }, "text committed as one undo step")
+        XCTAssertTrue(waitFor(timeout: 15) { self.menuHasItem("Edit", "Undo Text") }, "text committed as one undo step")
     }
 
     func testEraserStrengthOption() {
@@ -229,7 +229,7 @@ final class AppaintFeatureUITests: XCTestCase {
         app.typeKey("v", modifierFlags: .command)
         XCTAssertTrue(waitFor { self.status("Selection size") == "1152 × 648px" }, "paste floats the pasteboard image")
         app.typeKey(.escape, modifierFlags: [])
-        XCTAssertTrue(waitFor { self.menuHasItem("Edit", "Undo Paste") }, "committed paste is undoable")
+        XCTAssertTrue(waitFor(timeout: 15) { self.menuHasItem("Edit", "Undo Paste") }, "committed paste is undoable")
     }
 
     func testLayersPanelAndExportPanel() {

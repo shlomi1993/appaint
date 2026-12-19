@@ -99,6 +99,8 @@
 	<string>public.app-category.graphics-design</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2026 Shlomi Ben Shushan. MIT License.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Appaint looks for printers on your network when you print.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 </dict>
