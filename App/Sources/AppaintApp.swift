@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ProcessInfo.processInfo.arguments.contains("-AppaintUITesting") {
             UserDefaults.standard.removeObject(forKey: SettingsKeys.defaultWidth)
             UserDefaults.standard.removeObject(forKey: SettingsKeys.defaultHeight)
+            UserDefaults.standard.removeObject(forKey: SettingsKeys.customColors)
         }
         // AppKit skips the launch-time untitled document when the app starts without becoming
         // active (launched from a script or while another app keeps focus). Paint always shows a

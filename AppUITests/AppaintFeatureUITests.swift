@@ -141,11 +141,66 @@ final class AppaintFeatureUITests: XCTestCase {
         point(40, 40).press(forDuration: 0.1, thenDragTo: point(300, 120))
         let box = app.textViews.firstMatch
         XCTAssertTrue(box.waitForExistence(timeout: 3), "text box appears")
+        // The contextual Text group offers formatting while editing.
+        let bold = app.descendants(matching: .any)["Bold"].firstMatch
+        XCTAssertTrue(bold.exists, "text options group")
+        XCTAssertTrue(app.popUpButtons["Font"].exists && app.popUpButtons["Font size"].exists && app.radioGroups["Alignment"].exists)
+        bold.click()
+        saveWindowScreenshot("text-options")
+        box.click()
         app.typeText("Hello")
         XCTAssertTrue(waitFor { (box.value as? String) == "Hello" }, "typing goes into the box")
         // Clicking outside commits the text.
         point(600, 500).click()
         XCTAssertTrue(waitFor { self.menuHasItem("Edit", "Undo Text") }, "text committed as one undo step")
+    }
+
+    func testEraserStrengthOption() {
+        XCTAssertFalse(element("Eraser strength").exists, "only shown for the eraser")
+        app.buttons["Eraser"].firstMatch.click()
+        let slider = app.sliders["Eraser strength"].firstMatch
+        XCTAssertTrue(slider.waitForExistence(timeout: 3))
+        slider.adjust(toNormalizedSliderPosition: 0.5)
+        XCTAssertTrue(waitFor { (slider.normalizedSliderPosition) < 0.9 }, "strength changes")
+        saveWindowScreenshot("eraser-options")
+    }
+
+    /// Saves a window screenshot to the runner's temporary folder for manual review.
+    func saveWindowScreenshot(_ name: String) {
+        let shot = app.windows.firstMatch.screenshot()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("AppaintScreens/\(name).png")
+        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try? shot.pngRepresentation.write(to: url)
+        let attachment = XCTAttachment(screenshot: shot)
+        attachment.name = name
+        add(attachment)
+    }
+
+    func testCanvasResizeHandle() {
+        setCanvasSize(width: 300, height: 200)
+        // The bottom-right handle sits 4 points outside the canvas corner.
+        point(303.5, 203.5).press(forDuration: 0.2, thenDragTo: point(403.5, 253.5))
+        XCTAssertTrue(waitFor { self.canvasDescription.hasPrefix("400 by 250 pixels") }, canvasDescription)
+        app.typeKey("z", modifierFlags: .command)
+        XCTAssertTrue(waitFor { self.canvasDescription.hasPrefix("300 by 200 pixels") }, "undo restores the size")
+    }
+
+    func testSettingsAboutAndPrintPanels() {
+        app.typeKey(",", modifierFlags: .command)
+        let settings = app.windows.matching(NSPredicate(format: "title CONTAINS[c] 'Settings' OR title CONTAINS[c] 'General'")).firstMatch
+        XCTAssertTrue(settings.waitForExistence(timeout: 5), "Settings window")
+        XCTAssertTrue(element("Default width in pixels").exists)
+        app.typeKey("w", modifierFlags: .command)
+
+        menu("Appaint", "About Appaint")
+        XCTAssertTrue(waitFor { self.app.windows.count >= 2 || self.app.dialogs.count > 0 }, "About panel")
+        app.typeKey("w", modifierFlags: .command)
+
+        canvas.click()
+        app.typeKey("p", modifierFlags: .command)
+        XCTAssertTrue(waitFor(timeout: 8) { self.app.sheets.count > 0 }, "Print panel")
+        app.sheets.firstMatch.buttons["Cancel"].firstMatch.click()
+        XCTAssertTrue(waitFor { self.app.sheets.count == 0 }, "print cancelled")
     }
 
     func testEditColorsDialogSetsHex() {

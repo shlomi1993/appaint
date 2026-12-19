@@ -14,6 +14,12 @@ struct PaintToolbar: View {
                 ToolGroup("Selection") { SelectionGroup(model: model) }
                 ToolGroup("Image") { ImageGroup(model: model) }
                 ToolGroup("Tools") { ToolsGroup(model: model) }
+                if model.tool == .text {
+                    ToolGroup("Text") { TextOptionsGroup(model: model) }
+                }
+                if model.tool == .eraser {
+                    ToolGroup("Eraser") { EraserOptionsGroup(model: model) }
+                }
                 ToolGroup("Brushes") { BrushesGroup(model: model, dark: scheme == .dark) }
                 ToolGroup("Shapes") { ShapesGroup(model: model, dark: scheme == .dark) }
                 ToolGroup("Size") { SizeGroup(model: model, dark: scheme == .dark) }
