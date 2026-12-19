@@ -193,6 +193,8 @@ final class EditorModel: ObservableObject {
             customColors.removeFirst()
             customColors.append(color)
         }
+        // Scripted runs (UI tests, screenshots) must not change the user's saved colors.
+        guard !SnapshotSupport.isAutomatedRun else { return }
         UserDefaults.standard.set(customColors.map { $0?.hexString ?? "" }, forKey: SettingsKeys.customColors)
     }
 
