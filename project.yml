@@ -95,6 +95,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.shlomi1993.AppaintUITests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Appaint
+        # The Xcode-provided runner can't load an ad hoc signed bundle under library validation.
+        ENABLE_HARDENED_RUNTIME: NO
 schemes:
   Appaint:
     build:
