@@ -29,20 +29,20 @@ struct PaintToolbar: View {
 
     var body: some View {
         GeometryReader { geo in
-            ScrollView(.horizontal, showsIndicators: false) {
-                row(collapsed: Self.levels[level])
-                    .background(GeometryReader { g in Color.clear.preference(key: RowWidthKey.self, value: g.size.width) })
-            }
-            // Scrolling is the last resort, below the most compact layout.
-            .scrollDisabled(level < Self.levels.count - 1)
-            .onAppear {
-                available = geo.size.width
-                adjustLevel()
-            }
-            .onChange(of: geo.size.width) { _, width in
-                available = width
-                adjustLevel()
-            }
+            // No scroll view: on macOS 15 borderless buttons inside one stopped taking clicks.
+            // The window's minimum width fits the most compact layout.
+            row(collapsed: Self.levels[level])
+                .background(GeometryReader { g in Color.clear.preference(key: RowWidthKey.self, value: g.size.width) })
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
+                .clipped()
+                .onAppear {
+                    available = geo.size.width
+                    adjustLevel()
+                }
+                .onChange(of: geo.size.width) { _, width in
+                    available = width
+                    adjustLevel()
+                }
         }
         .onPreferenceChange(RowWidthKey.self) { width in
             measured["\(context)-\(level)"] = width
