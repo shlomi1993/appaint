@@ -263,7 +263,7 @@ These Paint features are not in Appaint ([why](docs/parity.md#missing)):
 ### Using Appaint
 
 <details>
-<summary><b>macOS says Appaint can't be opened, or that Apple couldn't verify it</b></summary>
+<summary>macOS says Appaint can't be opened, or that Apple couldn't verify it</summary>
 
 Appaint is ad hoc signed, not notarized, so Gatekeeper blocks the first launch. Open the app
 once and close the warning, then go to **System Settings > Privacy & Security** and click
@@ -272,7 +272,7 @@ once and close the warning, then go to **System Settings > Privacy & Security** 
 </details>
 
 <details>
-<summary><b>macOS says Appaint is damaged and should be moved to the Trash</b></summary>
+<summary>macOS says Appaint is damaged and should be moved to the Trash</summary>
 
 The download is fine: macOS shows this for some quarantined apps that aren't notarized. Remove
 the quarantine flag and open it again:
@@ -284,7 +284,7 @@ xattr -dr com.apple.quarantine /Applications/Appaint.app
 </details>
 
 <details>
-<summary><b>Appaint starts without a window</b></summary>
+<summary>Appaint starts without a window</summary>
 
 Choose **File > New** (⌘N), or open a picture with **File > Open** (⌘O). Dropping an image on
 the Dock icon also opens it.
@@ -292,7 +292,7 @@ the Dock icon also opens it.
 </details>
 
 <details>
-<summary><b>My layers are gone after reopening a picture</b></summary>
+<summary>My layers are gone after reopening a picture</summary>
 
 PNG, JPEG and the other formats store a single image, so saving flattens the layers. Appaint
 has no layered file format yet (see [Missing features](#missing-features)). Keep the window
@@ -301,7 +301,7 @@ open while you still need the layers, or keep each layer as its own file.
 </details>
 
 <details>
-<summary><b>Transparent areas turned white after saving</b></summary>
+<summary>Transparent areas turned white after saving</summary>
 
 JPEG and BMP have no transparency, so Appaint puts the picture on white when saving in those
 formats. Save as PNG, TIFF, GIF or HEIC to keep transparency.
@@ -309,7 +309,7 @@ formats. Save as PNG, TIFF, GIF or HEIC to keep transparency.
 </details>
 
 <details>
-<summary><b>A picture won't open</b></summary>
+<summary>A picture won't open</summary>
 
 Appaint opens PNG, JPEG, BMP, GIF, TIFF and HEIC pictures up to 30,000 pixels on a side. For
 other formats, open the file in Preview and export it as PNG first.
@@ -317,7 +317,7 @@ other formats, open the file in Preview and export it as PNG first.
 </details>
 
 <details>
-<summary><b>Brushes ignore how hard I press</b></summary>
+<summary>Brushes ignore how hard I press</summary>
 
 Drawing tablets always use pressure. For a Force Touch trackpad, turn on **Use trackpad force
 for brush pressure** in **Appaint > Settings** (⌘,).
@@ -325,7 +325,7 @@ for brush pressure** in **Appaint > Settings** (⌘,).
 </details>
 
 <details>
-<summary><b>Remove Background says “No subject found”</b></summary>
+<summary>Remove Background says “No subject found”</summary>
 
 Apple's Vision subject lift couldn't find a clear foreground subject in the active layer.
 It works best on photos with a distinct subject, such as a person, an animal or an object. Use
@@ -334,7 +334,7 @@ the selection tools and Delete to remove the background by hand.
 </details>
 
 <details>
-<summary><b>Undo stops before the change I want to go back to</b></summary>
+<summary>Undo stops before the change I want to go back to</summary>
 
 History is capped to save memory. Raise **Undo history limit** in **Appaint > Settings**. The
 new limit applies to pictures you open after the change.
@@ -342,7 +342,7 @@ new limit applies to pictures you open after the change.
 </details>
 
 <details>
-<summary><b>Pressing a letter key switched tools</b></summary>
+<summary>Pressing a letter key switched tools</summary>
 
 While the canvas has focus, single keys pick tools as shortcuts (P pencil, B fill, T text, E
 eraser and so on, see [Keyboard shortcuts](#keyboard-shortcuts)). To type, use the Text tool:
@@ -351,7 +351,7 @@ the text box takes the keys while it's open.
 </details>
 
 <details>
-<summary><b>macOS asks to find devices on the local network</b></summary>
+<summary>macOS asks to find devices on the local network</summary>
 
 That's the Print dialog looking for printers. Allowing it only affects printer discovery, and
 Appaint works either way.
@@ -361,7 +361,7 @@ Appaint works either way.
 ### Building and testing
 
 <details>
-<summary><b><code>xcodebuild</code> fails with “requires Xcode” or picks the wrong Xcode</b></summary>
+<summary><code>xcodebuild</code> fails with “requires Xcode” or picks the wrong Xcode</summary>
 
 `xcode-select` points at the Command Line Tools. Prefix the commands with
 `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`, or switch for good with
@@ -370,7 +370,7 @@ Appaint works either way.
 </details>
 
 <details>
-<summary><b>UI tests fail with “Timed out enabling automation mode”</b></summary>
+<summary>UI tests fail with “Timed out enabling automation mode”</summary>
 
 macOS needs your password once to let tests control the mouse. Run the tests from a terminal
 you can watch and enter it when asked, or run
@@ -379,7 +379,7 @@ you can watch and enter it when asked, or run
 </details>
 
 <details>
-<summary><b>UI tests fail at random clicks or text boxes</b></summary>
+<summary>UI tests fail at random clicks or text boxes</summary>
 
 UI tests drive the real mouse and keyboard. Don't use the Mac while they run, and quit apps
 that may open windows or take focus during the run.
@@ -387,7 +387,7 @@ that may open windows or take focus during the run.
 </details>
 
 <details>
-<summary><b>CI fails at “Check the committed Xcode project is up to date”</b></summary>
+<summary>CI fails at “Check the committed Xcode project is up to date”</summary>
 
 `project.yml` changed but `Appaint.xcodeproj` wasn't regenerated. Run `xcodegen generate` and
 commit the project.
