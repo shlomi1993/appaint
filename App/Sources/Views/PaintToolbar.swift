@@ -624,7 +624,7 @@ struct CollapsedGroup<Label: View, Content: View>: View {
     let title: String
     @ViewBuilder let label: Label
     @ViewBuilder let content: Content
-    @State private var shown = false
+    @State private var presenter = PopoverPresenter()
 
     init(title: String, @ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -634,7 +634,7 @@ struct CollapsedGroup<Label: View, Content: View>: View {
 
     var body: some View {
         Button {
-            shown.toggle()
+            presenter.toggle(HStack(alignment: .center, spacing: 6) { content }.padding(12))
         } label: {
             VStack(spacing: 4) {
                 label.frame(width: 28, height: 28)
@@ -644,13 +644,55 @@ struct CollapsedGroup<Label: View, Content: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
+        .background(PopoverAnchor(presenter: presenter))
+        .onDisappear { presenter.close() }
         .help(title)
         .accessibilityLabel(title)
         .accessibilityHint("Shows the \(title.lowercased()) options")
-        .popover(isPresented: $shown, arrowEdge: .bottom) {
-            HStack(alignment: .center, spacing: 6) { content }
-                .padding(12)
+    }
+}
+
+/// Shows a folded toolbar group in an AppKit popover. SwiftUI's `.popover` didn't present from
+/// the toolbar's scroll view on macOS 15, so the drop-down is driven directly.
+@MainActor
+final class PopoverPresenter {
+    weak var anchor: NSView?
+    private var popover: NSPopover?
+
+    func toggle<V: View>(_ content: V) {
+        if let popover, popover.isShown {
+            popover.performClose(nil)
+            return
         }
+        guard let anchor, anchor.window != nil else { return }
+        let p = NSPopover()
+        p.behavior = .transient
+        p.animates = false
+        let host = NSHostingController(rootView: content)
+        host.sizingOptions = .preferredContentSize
+        p.contentViewController = host
+        p.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
+        popover = p
+    }
+
+    func close() {
+        popover?.close()
+        popover = nil
+    }
+}
+
+/// The AppKit view a `PopoverPresenter` shows its popover from.
+private struct PopoverAnchor: NSViewRepresentable {
+    let presenter: PopoverPresenter
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        presenter.anchor = view
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        presenter.anchor = view
     }
 }
 
