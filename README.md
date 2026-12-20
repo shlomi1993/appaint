@@ -34,7 +34,7 @@
 
 <p align="center"><sub>Both screenshots were drawn by the app itself.</sub></p>
 
-> **The name:** MS Paint becomes A-paint, and A-paint plus App makes Appaint.
+> **The name:** MS-Paint becomes A-paint (Microsoft to Apple), and A-paint plus App (or Apple) makes **Appaint**.
 
 ## Highlights
 
