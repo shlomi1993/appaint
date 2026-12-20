@@ -6,7 +6,7 @@ with layers, transparency and dark mode).
 
 ## How this was checked
 
-- **Automated, in the running app**: 16 XCUITest flows drive the real app with the mouse and
+- **Automated, in the running app**: 18 XCUITest flows drive the real app with the mouse and
   keyboard: launch layout, colors, drawing, fill, layers, undo and redo, save, close and reopen
   with a golden-image comparison of the saved PNG, zoom, rulers, status bar, rotate, crop,
   Resize and Skew, canvas resize handles, text formatting, eraser strength, Edit Colors,
