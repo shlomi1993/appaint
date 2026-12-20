@@ -17,9 +17,9 @@ Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
 
 ## Download
 
-**[Download Appaint.dmg](https://github.com/shlomi1993/Appaint/releases/latest/download/Appaint.dmg)**
+**[Download Appaint.dmg](https://github.com/shlomi1993/appaint/releases/latest/download/Appaint.dmg)**
 (macOS 14 or later, Apple silicon and Intel). Other versions are listed on the
-[Releases](https://github.com/shlomi1993/Appaint/releases) page.
+[Releases](https://github.com/shlomi1993/appaint/releases) page.
 
 Open the disk image and drag Appaint into Applications. The app is ad hoc signed, not notarized,
 so macOS blocks it the first time it opens:
@@ -81,8 +81,8 @@ erase, sign-in) and phone import.
 ## Build and run
 
 ```sh
-git clone https://github.com/shlomi1993/Appaint.git
-cd Appaint
+git clone https://github.com/shlomi1993/appaint.git
+cd appaint
 xcodebuild -project Appaint.xcodeproj -scheme Appaint -configuration Debug \
     -derivedDataPath build/DerivedData build
 open build/DerivedData/Build/Products/Debug/Appaint.app
@@ -102,6 +102,16 @@ scripts/build-release.sh --dmg    # also dist/Appaint.dmg, the drag-to-install d
 
 The app is ad hoc signed, not notarized. See [Download](#download) for opening it the first time.
 
+### Publishing a release
+
+1. Set `MARKETING_VERSION` in `project.yml` (for example `1.1.0`), run `xcodegen generate`, and
+   commit.
+2. Tag the commit and push the tag: `git tag v1.1.0 && git push origin v1.1.0`.
+
+The Release workflow checks that the tag matches the version, builds the DMG and zip, and
+publishes a GitHub Release with both. The README's download link always points to the latest
+release.
+
 ### Tests
 
 ```sh
@@ -114,6 +124,10 @@ scripts/coverage.sh --min 85
 # Performance budgets in an optimized build
 cd Packages/AppaintCore && swift test -c release -Xswiftc -enable-testing --filter PerformanceTests
 ```
+
+CI runs everything on macOS 15 and the app and UI tests again on macOS 14, the oldest
+supported version. UI tests run in a 1000×680 window so they see the same toolbar locally as on
+CI's small screen.
 
 UI tests drive the mouse and keyboard. macOS asks for your password the first time. To allow
 automation without the prompt, run once:

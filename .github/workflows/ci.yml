@@ -39,18 +39,7 @@ jobs:
           git diff --exit-code -- Appaint.xcodeproj
 
       - name: Build and test (xcodebuild)
-        run: |
-          set +e
-          mkdir -p build
-          xcodebuild -project Appaint.xcodeproj -scheme Appaint -configuration Debug \
-            -derivedDataPath build/DerivedData -resultBundlePath build/Test.xcresult test 2>&1 | tee build/xcodebuild.log
-          status=${PIPESTATUS[0]}
-          # Surface test failures as annotations (job logs need sign-in to read).
-          grep -E '^/.+:[0-9]+: error: ' build/xcodebuild.log | sort -u | head -40 \
-            | sed -E 's#^([^:]+):([0-9]+): error: (.*)#::error file=\1,line=\2::\3#'
-          grep -E 'encountered an error|Testing failed|\*\* TEST' build/xcodebuild.log | sort -u | head -10 \
-            | sed -E 's#^[[:space:]]*(.*)#::error::\1#'
-          exit $status
+        run: scripts/ci-test.sh
 
       - name: Release build
         run: scripts/build-release.sh
@@ -66,4 +55,28 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: test-results
+          path: build/Test.xcresult
+
+  # macOS 14 is the oldest supported version: run the app and UI tests there too.
+  macos-14:
+    runs-on: macos-14
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Select Xcode 16
+        run: |
+          xcode="$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+          sw_vers
+
+      - name: Build and test (xcodebuild)
+        run: scripts/ci-test.sh
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-results-macos-14
           path: build/Test.xcresult
