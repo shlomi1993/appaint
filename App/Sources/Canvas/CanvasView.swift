@@ -367,7 +367,16 @@ final class CanvasView: NSView {
     }
 
     private func down(_ event: NSEvent, button: PointerButton) {
-        guard let model, activeButton == nil else { return }
+        guard let model else { return }
+        if let active = activeButton {
+            // A second button pressed mid-drag is ignored, as in Paint. The same button going
+            // down again means its mouse-up never arrived (an alert or a system gesture took
+            // it): finish the old interaction instead of ignoring clicks from now on.
+            guard active == button else { return }
+            up(event)
+        }
+        // Trackpad pressure: start from this click's pressure, not where the last stroke ended.
+        lastPressure = event.pressure > 0 ? Double(event.pressure) : 1
         let viewPoint = convert(event.locationInWindow, from: nil)
         if let h = canvasHandle(at: viewPoint), model.editor.shapeEdit == nil, model.editor.textEdit == nil {
             model.editor.commitPending()
@@ -567,6 +576,24 @@ final class CanvasView: NSView {
         tv.apply(style: model.settings.textStyle, color: model.settings.primary, background: model.settings.secondary)
         if tv.string != edit.text { tv.string = edit.text }
         if focus || window?.firstResponder !== tv { if focus { window?.makeFirstResponder(tv) } }
+    }
+
+    // MARK: Document actions
+
+    // Save commands travel the responder chain past the canvas (or its text box) on their way to
+    // the document. Commit an open text box first, as Paint does: the saved file otherwise
+    // misses the text while the window shows as saved.
+    @objc func saveDocument(_ sender: Any?) { commitPendingThen { $0.save(sender) } }
+    @objc func saveDocumentAs(_ sender: Any?) { commitPendingThen { $0.saveAs(sender) } }
+    @objc func saveDocumentTo(_ sender: Any?) { commitPendingThen { $0.saveTo(sender) } }
+    @objc func duplicateDocument(_ sender: Any?) { commitPendingThen { $0.duplicate(sender) } }
+
+    private func commitPendingThen(_ action: (NSDocument) -> Void) {
+        guard activeButton == nil else { return }
+        model?.editor.commitPending()
+        if let document = model?.hostDocument ?? window.flatMap({ NSDocumentController.shared.document(for: $0) }) {
+            action(document)
+        }
     }
 
     // MARK: Drag and drop

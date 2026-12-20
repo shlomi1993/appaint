@@ -11,17 +11,28 @@ final class StatusModel: ObservableObject {
     @Published var selectionSize: PixelSize?
 }
 
+/// The zoom level, kept apart from `EditorModel` because it changes on every pinch event and
+/// only the zoom controls show it.
+@MainActor
+final class ZoomModel: ObservableObject {
+    @Published var value: Double = 1
+}
+
 /// The window's editing state: wraps the core `Editor` and adds view state (zoom, panels,
 /// rulers). Owned by `PaintDocument`.
 @MainActor
 final class EditorModel: ObservableObject {
     let editor: Editor
     let status = StatusModel()
+    let zoomState = ZoomModel()
 
-    /// Zoom: screen points per canvas pixel.
-    @Published var zoom: Double = 1 {
-        didSet {
-            editor.viewScale = zoom
+    /// Zoom: screen points per canvas pixel. Not published here: views that show it observe
+    /// `zoomState`, so pinching doesn't re-render the toolbar and panels.
+    var zoom: Double {
+        get { zoomState.value }
+        set {
+            zoomState.value = newValue
+            editor.viewScale = newValue
         }
     }
     @Published var showRulers = false

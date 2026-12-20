@@ -13,6 +13,23 @@ frameworks and drawn with original icons.
 
 </details>
 
+Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
+
+## Download
+
+**[Download Appaint.dmg](https://github.com/shlomi1993/Appaint/releases/latest/download/Appaint.dmg)**
+(macOS 14 or later, Apple silicon and Intel). Other versions are listed on the
+[Releases](https://github.com/shlomi1993/Appaint/releases) page.
+
+Open the disk image and drag Appaint into Applications. The app is ad hoc signed, not notarized,
+so macOS blocks it the first time it opens:
+
+1. Open Appaint once and close the warning.
+2. In **System Settings > Privacy & Security**, click **Open Anyway** next to the Appaint
+   message, then confirm.
+
+Or remove the quarantine flag in Terminal: `xattr -dr com.apple.quarantine /Applications/Appaint.app`.
+
 Appaint is an independent project. It is not affiliated with or endorsed by Microsoft. It uses
 no Microsoft icons, bitmaps, fonts or sounds.
 
@@ -47,6 +64,7 @@ no Microsoft icons, bitmaps, fonts or sounds.
 - **Undo and redo** for every operation, with a memory limit you can set in Settings.
 - **Remove Background** using Apple's Vision subject lift (on device).
 - **Drag and drop**: drop an image on the canvas to paste it, or on the Dock icon to open it.
+- **Adaptive toolbar**: on narrow windows, groups fold into drop-down buttons as in Paint.
 - **macOS integration**: light and dark mode (or a fixed theme in Settings), menu bar with macOS
   shortcuts, Settings window, About panel, VoiceOver labels.
 - **Security**: App Sandbox, hardened runtime, ad hoc signing.
@@ -79,11 +97,10 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
 
 ```sh
 scripts/build-release.sh          # dist/Appaint-<version>.zip
-scripts/build-release.sh --dmg    # also dist/Appaint-<version>.dmg
+scripts/build-release.sh --dmg    # also dist/Appaint.dmg, the drag-to-install disk image
 ```
 
-The app is ad hoc signed, not notarized. The first time you open a downloaded copy, Control-click
-it in Finder and choose **Open**.
+The app is ad hoc signed, not notarized. See [Download](#download) for opening it the first time.
 
 ### Tests
 
@@ -123,7 +140,7 @@ xcrun swift-format lint --strict -r App AppUITests Packages/AppaintCore/Sources 
 | `AppUITests/` | XCUITest flows. |
 | `project.yml` | The XcodeGen spec that generates `Appaint.xcodeproj`. |
 | `scripts/` | Release, coverage, screenshot and icon scripts. |
-| `docs/` | [Research](docs/research.md), [design](docs/design.md) and the [parity report](docs/parity.md). |
+| `docs/` | The [original prompt](docs/prompt.md), [research](docs/research.md), [design](docs/design.md) and the [parity report](docs/parity.md). |
 
 ### Why XcodeGen
 
@@ -167,16 +184,20 @@ Shortcuts follow macOS conventions where they differ from Windows
 | Paint with color 2 | Right-click or Control-click |
 | Constrain shapes, lines and selections | Shift |
 
+## Missing features
+
+These Paint features are not in Appaint ([why](docs/parity.md#missing)):
+
+- Layered project file (Paint's `.paint` format). Saving flattens the layers into the chosen
+  image format, as Paint did before 2025.
+- Canvas background tile (Paint's Ctrl+Shift+B and Ctrl+Shift+H).
+- Set as Desktop Background.
+- Thumbnail window (View > Thumbnail).
+
 ## Known limitations
 
-See the [parity report](docs/parity.md) for the full list and the reasons behind each.
-
-- No layered project format. Saving flattens the layers into the chosen image format, as Paint
-  did before 2025.
-- No canvas background tile, Set as Desktop Background or thumbnail window.
 - Text uses macOS fonts. Paint's default font, Segoe UI, is Microsoft's and isn't included.
-- On narrow windows the toolbar scrolls horizontally instead of collapsing groups into menus.
-- Not notarized. Gatekeeper asks for confirmation on first launch.
+- Not notarized. Gatekeeper blocks the first launch until you allow it (see [Download](#download)).
 
 ## License
 

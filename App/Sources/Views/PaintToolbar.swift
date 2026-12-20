@@ -8,37 +8,142 @@ struct PaintToolbar: View {
     @ObservedObject var model: EditorModel
     @Environment(\.colorScheme) private var scheme
 
+    /// Groups that fold into a drop-down button when the window is too narrow, in the order
+    /// they fold (Paint collapses the shapes gallery first, then the palette).
+    enum Collapsible: CaseIterable {
+        case shapes, colors, text, image, tools
+    }
+
+    /// Toolbar variants from roomiest to most compact; `ViewThatFits` shows the first that fits.
+    private static let levels: [Set<Collapsible>] = (0...Collapsible.allCases.count).map { Set(Collapsible.allCases.prefix($0)) }
+
+    /// How many groups are folded right now (an index into `levels`).
+    @State private var level = 0
+    /// Measured row widths per tool context and level, so the toolbar can expand again
+    /// without trying layouts that won't fit.
+    @State private var measured: [String: CGFloat] = [:]
+    @State private var available: CGFloat = 0
+
+    /// The Text and Eraser groups change the row's width, so widths are remembered per context.
+    private var context: String { model.tool == .text ? "text" : model.tool == .eraser ? "eraser" : "base" }
+
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: 0) {
-                ToolGroup("Selection") { SelectionGroup(model: model) }
-                ToolGroup("Image") { ImageGroup(model: model) }
-                ToolGroup("Tools") { ToolsGroup(model: model) }
-                if model.tool == .text {
-                    ToolGroup("Text") { TextOptionsGroup(model: model) }
-                }
-                if model.tool == .eraser {
-                    ToolGroup("Eraser") { EraserOptionsGroup(model: model) }
-                }
-                ToolGroup("Brushes") { BrushesGroup(model: model, dark: scheme == .dark) }
-                ToolGroup("Shapes") { ShapesGroup(model: model, dark: scheme == .dark) }
-                ToolGroup("Size") { SizeGroup(model: model, dark: scheme == .dark) }
-                ToolGroup("Colors") { ColorsGroup(model: model) }
-                ToolGroup("Layers", divider: false) {
-                    BigButton(title: "Layers", systemImage: "square.3.layers.3d", selected: model.showLayers) {
-                        model.showLayers.toggle()
-                    }
-                    .help("Show or hide the Layers panel (⌥⌘L)")
-                }
+        GeometryReader { geo in
+            ScrollView(.horizontal, showsIndicators: false) {
+                row(collapsed: Self.levels[level])
+                    .background(GeometryReader { g in Color.clear.preference(key: RowWidthKey.self, value: g.size.width) })
             }
-            .padding(.horizontal, 8)
-            .padding(.top, 6)
-            .padding(.bottom, 2)
+            // Scrolling is the last resort, below the most compact layout.
+            .scrollDisabled(level < Self.levels.count - 1)
+            .onAppear {
+                available = geo.size.width
+                adjustLevel()
+            }
+            .onChange(of: geo.size.width) { _, width in
+                available = width
+                adjustLevel()
+            }
         }
+        .onPreferenceChange(RowWidthKey.self) { width in
+            measured["\(context)-\(level)"] = width
+            adjustLevel()
+        }
+        .onChange(of: context) { adjustLevel() }
         .frame(height: 96)
         .background(.bar)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Toolbar")
+    }
+
+    /// Folds one more group when the row overflows, and unfolds one when the roomier layout is
+    /// known (or not yet known) to fit.
+    private func adjustLevel() {
+        guard available > 0 else { return }
+        let maxLevel = Self.levels.count - 1
+        if let width = measured["\(context)-\(level)"], width > available + 0.5 {
+            if level < maxLevel { level += 1 }
+            return
+        }
+        guard level > 0 else { return }
+        if let roomier = measured["\(context)-\(level - 1)"] {
+            if roomier <= available { level -= 1 }
+        } else {
+            level -= 1  // Unknown width: try it; the measurement folds it back if it overflows.
+        }
+    }
+
+    @ViewBuilder
+    private func row(collapsed: Set<Collapsible>) -> some View {
+        let dark = scheme == .dark
+        HStack(alignment: .top, spacing: 0) {
+            ToolGroup("Selection") { SelectionGroup(model: model) }
+            ToolGroup("Image") {
+                if collapsed.contains(.image) {
+                    CollapsedGroup(title: "Image", label: { Image(systemName: "photo").font(.system(size: 20)) }) { ImageGroup(model: model) }
+                } else {
+                    ImageGroup(model: model)
+                }
+            }
+            ToolGroup("Tools") {
+                if collapsed.contains(.tools) {
+                    CollapsedGroup(title: "Tools", label: { Image(systemName: model.tool.symbolName).font(.system(size: 20)) }) { ToolsGroup(model: model) }
+                } else {
+                    ToolsGroup(model: model)
+                }
+            }
+            if model.tool == .text {
+                ToolGroup("Text") {
+                    if collapsed.contains(.text) {
+                        CollapsedGroup(title: "Text", label: { Image(systemName: "textformat").font(.system(size: 20)) }) { TextOptionsGroup(model: model) }
+                    } else {
+                        TextOptionsGroup(model: model)
+                    }
+                }
+            }
+            if model.tool == .eraser {
+                ToolGroup("Eraser") { EraserOptionsGroup(model: model) }
+            }
+            ToolGroup("Brushes") { BrushesGroup(model: model, dark: dark) }
+            ToolGroup("Shapes") {
+                if collapsed.contains(.shapes) {
+                    CollapsedGroup(
+                        title: "Shapes", label: { Image(nsImage: Previews.shape(model.settings.shape, dark: dark)).resizable().frame(width: 22, height: 22) }
+                    ) {
+                        ShapesGroup(model: model, dark: dark)
+                    }
+                } else {
+                    ShapesGroup(model: model, dark: dark)
+                }
+            }
+            ToolGroup("Size") { SizeGroup(model: model, dark: dark) }
+            ToolGroup("Colors") {
+                if collapsed.contains(.colors) {
+                    CollapsedGroup(
+                        title: "Colors",
+                        label: {
+                            ZStack {
+                                ColorSwatch(color: model.settings.secondary, size: 18).offset(x: 6, y: 6)
+                                ColorSwatch(color: model.settings.primary, size: 18).offset(x: -4, y: -4)
+                            }
+                        }
+                    ) {
+                        ColorsGroup(model: model)
+                    }
+                } else {
+                    ColorsGroup(model: model)
+                }
+            }
+            ToolGroup("Layers", divider: false) {
+                BigButton(title: "Layers", systemImage: "square.3.layers.3d", selected: model.showLayers) {
+                    model.showLayers.toggle()
+                }
+                .help("Show or hide the Layers panel (⌥⌘L)")
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.top, 6)
+        .padding(.bottom, 2)
+        .fixedSize(horizontal: true, vertical: false)
     }
 }
 
@@ -511,4 +616,62 @@ extension EditorModel {
         canvas?.overlay?.needsDisplay = true
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) { [weak self] in self?.canvas?.overlay?.needsDisplay = true }
     }
+}
+
+/// A toolbar group folded into one button; clicking it shows the full group in a popover,
+/// like Paint's collapsed groups on narrow windows.
+struct CollapsedGroup<Label: View, Content: View>: View {
+    let title: String
+    @ViewBuilder let label: Label
+    @ViewBuilder let content: Content
+    @State private var shown = false
+
+    init(title: String, @ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.label = label()
+        self.content = content()
+    }
+
+    var body: some View {
+        Button {
+            shown.toggle()
+        } label: {
+            VStack(spacing: 4) {
+                label.frame(width: 28, height: 28)
+                Image(systemName: "chevron.down").font(.system(size: 9, weight: .semibold)).foregroundStyle(.secondary)
+            }
+            .frame(width: 44, height: 52)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .help(title)
+        .accessibilityLabel(title)
+        .accessibilityHint("Shows the \(title.lowercased()) options")
+        .popover(isPresented: $shown, arrowEdge: .bottom) {
+            HStack(alignment: .center, spacing: 6) { content }
+                .padding(12)
+        }
+    }
+}
+
+extension ToolKind {
+    /// SF Symbol shown for the tool where the toolbar needs one icon (collapsed Tools group).
+    var symbolName: String {
+        switch self {
+        case .pencil: "pencil"
+        case .brush: "paintbrush.pointed"
+        case .eraser: "eraser"
+        case .fill: "drop.fill"
+        case .text: "textformat"
+        case .colorPicker: "eyedropper"
+        case .magnifier: "magnifyingglass"
+        case .select: "rectangle.dashed"
+        case .shape: "square.on.circle"
+        }
+    }
+}
+
+private struct RowWidthKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
