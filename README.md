@@ -1,49 +1,63 @@
-# Appaint
+<p align="center">
+  <img src="App/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" alt="Appaint icon" width="128">
+</p>
 
-A native macOS paint app modeled on the modern Windows 11 Paint (the 2023+ version with layers,
-transparency, dark mode and the compact toolbar). Same layout and behavior, built with Apple's
-frameworks and drawn with original icons.
+<h1 align="center">Appaint</h1>
 
-**The name:** MS Paint becomes A-paint, and A-paint plus App makes Appaint.
-
-![Appaint in light mode](docs/screenshots/appaint-light.png)
-
-<details>
-<summary>Dark mode</summary>
-
-![Appaint in dark mode](docs/screenshots/appaint-dark.png)
-
-</details>
-
-Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
-
-## Download
+<p align="center">
+  <b>The modern Windows 11 Paint, rebuilt as a native Mac app.</b><br>
+  Layers, transparency, dark mode and the compact toolbar, in Swift, SwiftUI and AppKit.
+</p>
 
 <p align="center">
   <a href="https://github.com/shlomi1993/appaint/releases/latest/download/Appaint.dmg">
     <img src="https://img.shields.io/badge/Download_for_macOS-Appaint.dmg-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download Appaint.dmg for macOS" height="48">
   </a>
-  <br>
-  <a href="https://github.com/shlomi1993/appaint/releases/latest"><img src="https://img.shields.io/github/v/release/shlomi1993/appaint?style=flat-square&label=latest&color=0A84FF" alt="Latest release"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat-square" alt="macOS 14 or later">
-  <img src="https://img.shields.io/badge/Apple_silicon_%7C_Intel-universal-555?style=flat-square" alt="Universal: Apple silicon and Intel">
 </p>
 
-Other versions are listed on the [Releases](https://github.com/shlomi1993/appaint/releases) page.
+<p align="center">
+  <a href="https://github.com/shlomi1993/appaint/releases/latest"><img src="https://img.shields.io/github/v/release/shlomi1993/appaint?style=flat-square&label=latest&color=0A84FF" alt="Latest release"></a>
+  <a href="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml"><img src="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat-square" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Apple_silicon_%7C_Intel-universal-555?style=flat-square" alt="Universal: Apple silicon and Intel">
+  <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 5.9 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/shlomi1993/appaint?style=flat-square&color=555" alt="MIT license"></a>
+  <a href="docs/prompt.md"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?style=flat-square" alt="Built with Claude Code"></a>
+</p>
 
-Open the disk image and drag Appaint into Applications. The app is ad hoc signed, not notarized,
-so macOS blocks it the first time it opens:
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/appaint-dark.png">
+    <img src="docs/screenshots/appaint-light.png" alt="Appaint: the toolbar, a picture on the canvas, and the status bar">
+  </picture>
+</p>
 
-1. Open Appaint once and close the warning.
-2. In **System Settings > Privacy & Security**, click **Open Anyway** next to the Appaint
-   message, then confirm.
+<p align="center"><sub>The screenshot follows your GitHub theme. Both were drawn by the app itself.</sub></p>
 
-Or remove the quarantine flag in Terminal: `xattr -dr com.apple.quarantine /Applications/Appaint.app`.
+> **The name:** MS Paint becomes A-paint, and A-paint plus App makes Appaint.
 
-Appaint is an independent project. It is not affiliated with or endorsed by Microsoft. It uses
-no Microsoft icons, bitmaps, fonts or sounds.
+## Highlights
 
-## Features
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>🖌️ Every Paint tool</b><br>Pencil, 9 brushes, fill, text, eraser, color picker and magnifier. Brushes respond to tablet pressure.</td>
+    <td width="33%" valign="top"><b>🔷 23 shapes</b><br>Editable until you commit them: move, resize and rotate, with 7 outline and fill styles.</td>
+    <td width="33%" valign="top"><b>🗂️ Layers</b><br>Add, reorder, hide, rename, set opacity, merge and flatten, with undo for everything.</td>
+  </tr>
+  <tr>
+    <td valign="top"><b>✂️ Selections</b><br>Rectangle and free-form, transparent selection, resize handles, ⌥-drag to duplicate.</td>
+    <td valign="top"><b>🪄 Remove Background</b><br>One click, on device, using Apple's Vision subject lift. No cloud.</td>
+    <td valign="top"><b>🌗 At home on macOS</b><br>Light and dark mode, macOS shortcuts, tabs, Settings, VoiceOver labels, App Sandbox.</td>
+  </tr>
+  <tr>
+    <td valign="top"><b>📐 Canvas and view</b><br>Drag to resize, crop, rotate, flip, skew; zoom 12.5%–1600%, rulers, gridlines, status bar.</td>
+    <td valign="top"><b>🧩 Adaptive toolbar</b><br>On narrow windows, groups fold into drop-down buttons, as in Paint.</td>
+    <td valign="top"><b>⚡ Fast</b><br>Brush strokes take about 1 ms per event and undo about 12 ms, even on a 4000 × 3000 canvas with 5 layers.</td>
+  </tr>
+</table>
+
+<details>
+<summary><b>All features</b></summary>
 
 - **Documents**: new blank canvas (1152 × 648, white), open and save PNG, JPEG, BMP, GIF, TIFF
   and HEIC; Export with format and JPEG quality; Import to Canvas; Print; Open Recent; native
@@ -81,6 +95,21 @@ no Microsoft icons, bitmaps, fonts or sounds.
 
 Appaint leaves out Paint's AI and cloud features (Cocreator, Image Creator, generative fill and
 erase, sign-in) and phone import.
+
+</details>
+
+## Download
+
+Get the latest **[Appaint.dmg](https://github.com/shlomi1993/appaint/releases/latest/download/Appaint.dmg)**
+(older versions are on the [Releases](https://github.com/shlomi1993/appaint/releases) page). Open
+it and drag Appaint into Applications. The app is ad hoc signed, not notarized, so macOS blocks
+it the first time it opens:
+
+1. Open Appaint once and close the warning.
+2. In **System Settings > Privacy & Security**, click **Open Anyway** next to the Appaint
+   message, then confirm.
+
+Or remove the quarantine flag in Terminal: `xattr -dr com.apple.quarantine /Applications/Appaint.app`.
 
 ## Requirements
 
@@ -180,6 +209,9 @@ package, so `swift test` works without Xcode's project at all.
 Shortcuts follow macOS conventions where they differ from Windows
 ([details](docs/research.md#3-where-macos-conventions-win)).
 
+<details>
+<summary><b>Show all shortcuts</b></summary>
+
 | Action | Shortcut |
 |--------|----------|
 | New, Open, Save, Save As | ⌘N, ⌘O, ⌘S, ⇧⌘S |
@@ -208,6 +240,8 @@ Shortcuts follow macOS conventions where they differ from Windows
 | Paint with color 2 | Right-click or Control-click |
 | Constrain shapes, lines and selections | Shift |
 
+</details>
+
 ## Missing features
 
 These Paint features are not in Appaint ([why](docs/parity.md#missing)):
@@ -222,6 +256,12 @@ These Paint features are not in Appaint ([why](docs/parity.md#missing)):
 
 - Text uses macOS fonts. Paint's default font, Segoe UI, is Microsoft's and isn't included.
 - Not notarized. Gatekeeper blocks the first launch until you allow it (see [Download](#download)).
+
+## Disclaimer
+
+Appaint is an independent project. It is not affiliated with or endorsed by Microsoft. It uses
+no Microsoft icons, bitmaps, fonts or sounds: the layout and behavior are imitated, the assets
+are original.
 
 ## License
 
