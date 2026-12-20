@@ -4,6 +4,8 @@ A native macOS paint app modeled on the modern Windows 11 Paint (the 2023+ versi
 transparency, dark mode and the compact toolbar). Same layout and behavior, built with Apple's
 frameworks and drawn with original icons.
 
+**The name:** MS Paint becomes A-paint, and A-paint plus App makes Appaint.
+
 ![Appaint in light mode](docs/screenshots/appaint-light.png)
 
 <details>
@@ -17,9 +19,17 @@ Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
 
 ## Download
 
-**[Download Appaint.dmg](https://github.com/shlomi1993/Appaint/releases/latest/download/Appaint.dmg)**
-(macOS 14 or later, Apple silicon and Intel). Other versions are listed on the
-[Releases](https://github.com/shlomi1993/Appaint/releases) page.
+<p align="center">
+  <a href="https://github.com/shlomi1993/appaint/releases/latest/download/Appaint.dmg">
+    <img src="https://img.shields.io/badge/Download_for_macOS-Appaint.dmg-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download Appaint.dmg for macOS" height="48">
+  </a>
+  <br>
+  <a href="https://github.com/shlomi1993/appaint/releases/latest"><img src="https://img.shields.io/github/v/release/shlomi1993/appaint?style=flat-square&label=latest&color=0A84FF" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat-square" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Apple_silicon_%7C_Intel-universal-555?style=flat-square" alt="Universal: Apple silicon and Intel">
+</p>
+
+Other versions are listed on the [Releases](https://github.com/shlomi1993/appaint/releases) page.
 
 Open the disk image and drag Appaint into Applications. The app is ad hoc signed, not notarized,
 so macOS blocks it the first time it opens:
@@ -81,8 +91,8 @@ erase, sign-in) and phone import.
 ## Build and run
 
 ```sh
-git clone https://github.com/shlomi1993/Appaint.git
-cd Appaint
+git clone https://github.com/shlomi1993/appaint.git
+cd appaint
 xcodebuild -project Appaint.xcodeproj -scheme Appaint -configuration Debug \
     -derivedDataPath build/DerivedData build
 open build/DerivedData/Build/Products/Debug/Appaint.app
@@ -102,6 +112,16 @@ scripts/build-release.sh --dmg    # also dist/Appaint.dmg, the drag-to-install d
 
 The app is ad hoc signed, not notarized. See [Download](#download) for opening it the first time.
 
+### Publishing a release
+
+1. Set `MARKETING_VERSION` in `project.yml` (for example `1.1.0`), run `xcodegen generate`, and
+   commit.
+2. Tag the commit and push the tag: `git tag v1.1.0 && git push origin v1.1.0`.
+
+The Release workflow checks that the tag matches the version, builds the DMG and zip, and
+publishes a GitHub Release with both. The README's download link always points to the latest
+release.
+
 ### Tests
 
 ```sh
@@ -114,6 +134,10 @@ scripts/coverage.sh --min 85
 # Performance budgets in an optimized build
 cd Packages/AppaintCore && swift test -c release -Xswiftc -enable-testing --filter PerformanceTests
 ```
+
+CI runs everything on macOS 15. GitHub no longer offers macOS 14 runners, so the oldest
+supported version is only tested by hand. UI tests run in a 1000×680 window so they see the same
+toolbar locally as on CI's small screen.
 
 UI tests drive the mouse and keyboard. macOS asks for your password the first time. To allow
 automation without the prompt, run once:
