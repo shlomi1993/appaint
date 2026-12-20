@@ -36,6 +36,8 @@
 
 > **The name:** MS-Paint becomes A-paint (Microsoft to Apple), and A-paint plus App (or Apple) makes **Appaint**.
 
+Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
+
 ## Highlights
 
 <table>
