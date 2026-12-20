@@ -6,7 +6,7 @@ with layers, transparency and dark mode).
 
 ## How this was checked
 
-- **Automated, in the running app**: 15 XCUITest flows drive the real app with the mouse and
+- **Automated, in the running app**: 16 XCUITest flows drive the real app with the mouse and
   keyboard: launch layout, colors, drawing, fill, layers, undo and redo, save, close and reopen
   with a golden-image comparison of the saved PNG, zoom, rulers, status bar, rotate, crop,
   Resize and Skew, canvas resize handles, text formatting, eraser strength, Edit Colors,
@@ -27,6 +27,7 @@ with layers, transparency and dark mode).
 | Area | Status | Notes |
 |------|--------|-------|
 | Window layout: title bar with Save/Undo/Redo, captioned toolbar groups, centered canvas, layers panel, status bar | ✅ | Same group order: Selection, Image, Tools, (Text or Eraser when active), Brushes, Shapes, Size, Colors, Layers |
+| Toolbar groups fold into drop-downs on narrow windows | ✅ | Shapes fold first, then Colors, Text, Image and Tools, as space requires |
 | New canvas 1152 × 648 white; default size in Settings | ✅ | |
 | Open, Save, Save As: PNG, JPEG, BMP, GIF, TIFF, HEIC | ✅ | Round trips are byte-exact for PNG, TIFF, BMP and GIF; JPEG and HEIC are within compression error |
 | Export with format and JPEG quality; Import to Canvas | ✅ | |
@@ -120,7 +121,6 @@ behavior and feel follow Paint; no assets are copied.
 | Canvas background tile and its shortcuts | Added to Paint in 2024 and found late; not yet implemented | Put a fill on the bottom layer, or hide it to work on transparency |
 | Set as desktop background | Changing the desktop picture from the App Sandbox needs extra entitlements and still wouldn't work for every display and Space setup | Save the image, then choose it in System Settings > Wallpaper |
 | Thumbnail window (View > Thumbnail) | Rarely used; the layers panel thumbnails cover most of its use | Zoom to fit (⌘9) |
-| Collapsing toolbar groups into menus on narrow windows | Paint collapses groups; Appaint's toolbar scrolls horizontally instead | Widen the window, or use the Tools and Image menus |
 
 ## Performance
 

@@ -49,6 +49,7 @@ no Microsoft icons, bitmaps, fonts or sounds.
 - **Undo and redo** for every operation, with a memory limit you can set in Settings.
 - **Remove Background** using Apple's Vision subject lift (on device).
 - **Drag and drop**: drop an image on the canvas to paste it, or on the Dock icon to open it.
+- **Adaptive toolbar**: on narrow windows, groups fold into drop-down buttons as in Paint.
 - **macOS integration**: light and dark mode (or a fixed theme in Settings), menu bar with macOS
   shortcuts, Settings window, About panel, VoiceOver labels.
 - **Security**: App Sandbox, hardened runtime, ad hoc signing.
