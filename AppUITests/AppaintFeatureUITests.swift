@@ -150,9 +150,16 @@ final class AppaintFeatureUITests: XCTestCase {
         box.click()
         app.typeText("Hello")
         XCTAssertTrue(waitFor { (box.value as? String) == "Hello" }, "typing goes into the box")
-        // Clicking outside commits the text.
-        point(600, 500).click()
-        XCTAssertTrue(waitFor(timeout: 15) { self.menuHasItem("Edit", "Undo Text") }, "text committed as one undo step")
+        // Switching tools commits the text, as in Paint (independent of screen size).
+        app.buttons["Pencil"].firstMatch.click()
+        let committed = waitFor(timeout: 15) { self.menuHasItem("Edit", "Undo Text") }
+        if !committed {
+            app.menuBars.menuBarItems["Edit"].click()
+            let titles = app.menuBars.menuItems.allElementsBoundByIndex.map(\.title).filter { $0.hasPrefix("Undo") || $0.hasPrefix("Redo") }
+            print("Edit menu: \(titles); canvas: \(canvasDescription); window: \(app.windows.firstMatch.frame)")
+            app.typeKey(.escape, modifierFlags: [])
+        }
+        XCTAssertTrue(committed, "text committed as one undo step")
     }
 
     func testEraserStrengthOption() {
