@@ -19,9 +19,17 @@ Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
 
 ## Download
 
-**[Download Appaint.dmg](https://github.com/shlomi1993/appaint/releases/latest/download/Appaint.dmg)**
-(macOS 14 or later, Apple silicon and Intel). Other versions are listed on the
-[Releases](https://github.com/shlomi1993/appaint/releases) page.
+<p align="center">
+  <a href="https://github.com/shlomi1993/appaint/releases/latest/download/Appaint.dmg">
+    <img src="https://img.shields.io/badge/Download_for_macOS-Appaint.dmg-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download Appaint.dmg for macOS" height="48">
+  </a>
+  <br>
+  <a href="https://github.com/shlomi1993/appaint/releases/latest"><img src="https://img.shields.io/github/v/release/shlomi1993/appaint?style=flat-square&label=latest&color=0A84FF" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat-square" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/Apple_silicon_%7C_Intel-universal-555?style=flat-square" alt="Universal: Apple silicon and Intel">
+</p>
+
+Other versions are listed on the [Releases](https://github.com/shlomi1993/appaint/releases) page.
 
 Open the disk image and drag Appaint into Applications. The app is ad hoc signed, not notarized,
 so macOS blocks it the first time it opens:
