@@ -137,7 +137,7 @@ final class AppaintFeatureUITests: XCTestCase {
 
     func testTextToolCommitsToHistory() {
         app.typeKey("0", modifierFlags: .command)
-        app.buttons["Text"].firstMatch.click()
+        app.clickToolbarControl("Text")
         point(40, 40).press(forDuration: 0.1, thenDragTo: point(300, 120))
         let box = app.textViews.firstMatch
         XCTAssertTrue(box.waitForExistence(timeout: 3), "text box appears")
@@ -151,7 +151,7 @@ final class AppaintFeatureUITests: XCTestCase {
         app.typeText("Hello")
         XCTAssertTrue(waitFor { (box.value as? String) == "Hello" }, "typing goes into the box")
         // Switching tools commits the text, as in Paint (independent of screen size).
-        app.buttons["Pencil"].firstMatch.click()
+        app.clickToolbarControl("Pencil")
         let committed = waitFor(timeout: 15) { self.menuHasItem("Edit", "Undo Text") }
         if !committed {
             app.menuBars.menuBarItems["Edit"].click()
@@ -164,7 +164,7 @@ final class AppaintFeatureUITests: XCTestCase {
 
     func testSavingCommitsOpenTextBox() {
         app.typeKey("0", modifierFlags: .command)
-        app.buttons["Text"].firstMatch.click()
+        app.clickToolbarControl("Text")
         point(40, 40).press(forDuration: 0.1, thenDragTo: point(300, 120))
         let box = app.textViews.firstMatch
         XCTAssertTrue(box.waitForExistence(timeout: 3), "text box appears")
@@ -181,7 +181,7 @@ final class AppaintFeatureUITests: XCTestCase {
 
     func testEraserStrengthOption() {
         XCTAssertFalse(element("Eraser strength").exists, "only shown for the eraser")
-        app.buttons["Eraser"].firstMatch.click()
+        app.clickToolbarControl("Eraser")
         let slider = app.sliders["Eraser strength"].firstMatch
         XCTAssertTrue(slider.waitForExistence(timeout: 3))
         slider.adjust(toNormalizedSliderPosition: 0.5)
@@ -229,11 +229,15 @@ final class AppaintFeatureUITests: XCTestCase {
 
     func testToolbarCollapsesOnNarrowWindow() {
         let window = app.windows.firstMatch
-        XCTAssertTrue(app.buttons["Rectangle"].exists, "full shapes gallery in a wide window")
-        XCTAssertFalse(app.buttons["Shapes"].exists)
-        // Drag the bottom-right corner to make the window as narrow as it goes.
+        // Widen the window as far as the screen allows. On a large screen that unfolds every
+        // group; CI's 1024-point screen keeps the shapes folded.
         let corner = window.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1)).withOffset(CGVector(dx: -2, dy: -2))
-        corner.press(forDuration: 0.3, thenDragTo: corner.withOffset(CGVector(dx: -700, dy: 0)))
+        corner.press(forDuration: 0.3, thenDragTo: corner.withOffset(CGVector(dx: 700, dy: 0)))
+        let wide = app.buttons["Rectangle"].waitForExistence(timeout: 3)
+        XCTAssertEqual(app.buttons["Shapes"].exists, !wide, "the shapes show either as a gallery or as a drop-down")
+        // Drag the bottom-right corner to make the window as narrow as it goes.
+        let wideCorner = window.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1)).withOffset(CGVector(dx: -2, dy: -2))
+        wideCorner.press(forDuration: 0.3, thenDragTo: wideCorner.withOffset(CGVector(dx: -1200, dy: 0)))
         XCTAssertTrue(app.buttons["Shapes"].waitForExistence(timeout: 5), "shapes fold into a drop-down")
         XCTAssertTrue(app.buttons["Colors"].exists, "the palette folds too")
         XCTAssertFalse(app.buttons["Rectangle"].exists)
@@ -244,15 +248,16 @@ final class AppaintFeatureUITests: XCTestCase {
         XCTAssertTrue(rectangle.waitForExistence(timeout: 3), "gallery in a popover")
         rectangle.click()
         app.typeKey(.escape, modifierFlags: [])
-        // Widening the window unfolds the groups again.
+        guard wide else { return }
+        // Widening the window again unfolds the groups.
         let narrowCorner = window.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 1)).withOffset(CGVector(dx: -2, dy: -2))
-        narrowCorner.press(forDuration: 0.3, thenDragTo: narrowCorner.withOffset(CGVector(dx: 700, dy: 0)))
+        narrowCorner.press(forDuration: 0.3, thenDragTo: narrowCorner.withOffset(CGVector(dx: 1200, dy: 0)))
         XCTAssertTrue(app.buttons["Rectangle"].waitForExistence(timeout: 5), "gallery unfolds in a wide window")
         XCTAssertFalse(app.buttons["Shapes"].exists)
     }
 
     func testEditColorsDialogSetsHex() {
-        element("Edit colors").click()
+        app.clickToolbarControl("Edit colors")
         let sheet = app.sheets.firstMatch
         XCTAssertTrue(sheet.waitForExistence(timeout: 5), "Edit colors dialog")
         let hex = sheet.textFields["Hex color"].firstMatch
@@ -260,7 +265,7 @@ final class AppaintFeatureUITests: XCTestCase {
         hex.typeKey("a", modifierFlags: .command)
         hex.typeText("123456\r")
         if sheet.exists, sheet.buttons["OK"].exists { sheet.buttons["OK"].click() }
-        XCTAssertTrue(app.buttons["Color 1, #123456"].waitForExistence(timeout: 3), "color 1 updated from the dialog")
+        XCTAssertTrue(waitFor { self.app.toolbarHas("Color 1, #123456") }, "color 1 updated from the dialog")
     }
 
     func testSelectAllCopyPaste() {
@@ -271,8 +276,8 @@ final class AppaintFeatureUITests: XCTestCase {
         XCTAssertTrue(waitFor { self.status("Selection size") == "none" }, "deselect")
         // Fill the canvas red so pasting the white copy actually changes pixels.
         app.typeKey("0", modifierFlags: .command)
-        element("Red").click()
-        app.buttons["Fill"].firstMatch.click()
+        app.clickToolbarControl("Red")
+        app.clickToolbarControl("Fill")
         point(5, 5).click()
         app.typeKey("v", modifierFlags: .command)
         XCTAssertTrue(waitFor { self.status("Selection size") == "1152 × 648px" }, "paste floats the pasteboard image")

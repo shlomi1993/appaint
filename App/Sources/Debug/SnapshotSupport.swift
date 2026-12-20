@@ -22,6 +22,9 @@ enum SnapshotSupport {
             || ProcessInfo.processInfo.arguments.contains("-AppaintUITesting")
     }
 
+    /// True when the UI tests launched the app.
+    nonisolated static var isUITesting: Bool { ProcessInfo.processInfo.arguments.contains("-AppaintUITesting") }
+
     /// Discards every open document without saving, then quits.
     static func discardDocumentsAndQuit() {
         for document in NSDocumentController.shared.documents {
