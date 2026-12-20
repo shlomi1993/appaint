@@ -56,27 +56,3 @@ jobs:
         with:
           name: test-results
           path: build/Test.xcresult
-
-  # macOS 14 is the oldest supported version: run the app and UI tests there too.
-  macos-14:
-    runs-on: macos-14
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Select Xcode 16
-        run: |
-          xcode="$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
-          sudo xcode-select -s "$xcode"
-          xcodebuild -version
-          sw_vers
-
-      - name: Build and test (xcodebuild)
-        run: scripts/ci-test.sh
-
-      - name: Upload test results
-        if: failure()
-        uses: actions/upload-artifact@v6
-        with:
-          name: test-results-macos-14
-          path: build/Test.xcresult

@@ -135,9 +135,9 @@ scripts/coverage.sh --min 85
 cd Packages/AppaintCore && swift test -c release -Xswiftc -enable-testing --filter PerformanceTests
 ```
 
-CI runs everything on macOS 15 and the app and UI tests again on macOS 14, the oldest
-supported version. UI tests run in a 1000×680 window so they see the same toolbar locally as on
-CI's small screen.
+CI runs everything on macOS 15. GitHub no longer offers macOS 14 runners, so the oldest
+supported version is only tested by hand. UI tests run in a 1000×680 window so they see the same
+toolbar locally as on CI's small screen.
 
 UI tests drive the mouse and keyboard. macOS asks for your password the first time. To allow
 automation without the prompt, run once:
