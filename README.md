@@ -13,6 +13,8 @@ frameworks and drawn with original icons.
 
 </details>
 
+Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
+
 Appaint is an independent project. It is not affiliated with or endorsed by Microsoft. It uses
 no Microsoft icons, bitmaps, fonts or sounds.
 
@@ -123,7 +125,7 @@ xcrun swift-format lint --strict -r App AppUITests Packages/AppaintCore/Sources 
 | `AppUITests/` | XCUITest flows. |
 | `project.yml` | The XcodeGen spec that generates `Appaint.xcodeproj`. |
 | `scripts/` | Release, coverage, screenshot and icon scripts. |
-| `docs/` | [Research](docs/research.md), [design](docs/design.md) and the [parity report](docs/parity.md). |
+| `docs/` | The [original prompt](docs/prompt.md), [research](docs/research.md), [design](docs/design.md) and the [parity report](docs/parity.md). |
 
 ### Why XcodeGen
 
@@ -167,15 +169,19 @@ Shortcuts follow macOS conventions where they differ from Windows
 | Paint with color 2 | Right-click or Control-click |
 | Constrain shapes, lines and selections | Shift |
 
+## Missing features
+
+These Paint features are not in Appaint ([why](docs/parity.md#missing)):
+
+- Layered project file (Paint's `.paint` format). Saving flattens the layers into the chosen
+  image format, as Paint did before 2025.
+- Canvas background tile (Paint's Ctrl+Shift+B and Ctrl+Shift+H).
+- Set as Desktop Background.
+- Thumbnail window (View > Thumbnail).
+
 ## Known limitations
 
-See the [parity report](docs/parity.md) for the full list and the reasons behind each.
-
-- No layered project format. Saving flattens the layers into the chosen image format, as Paint
-  did before 2025.
-- No canvas background tile, Set as Desktop Background or thumbnail window.
 - Text uses macOS fonts. Paint's default font, Segoe UI, is Microsoft's and isn't included.
-- On narrow windows the toolbar scrolls horizontally instead of collapsing groups into menus.
 - Not notarized. Gatekeeper asks for confirmation on first launch.
 
 ## License
