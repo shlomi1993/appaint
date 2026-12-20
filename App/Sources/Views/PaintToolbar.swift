@@ -29,20 +29,20 @@ struct PaintToolbar: View {
 
     var body: some View {
         GeometryReader { geo in
-            ScrollView(.horizontal, showsIndicators: false) {
-                row(collapsed: Self.levels[level])
-                    .background(GeometryReader { g in Color.clear.preference(key: RowWidthKey.self, value: g.size.width) })
-            }
-            // Scrolling is the last resort, below the most compact layout.
-            .scrollDisabled(level < Self.levels.count - 1)
-            .onAppear {
-                available = geo.size.width
-                adjustLevel()
-            }
-            .onChange(of: geo.size.width) { _, width in
-                available = width
-                adjustLevel()
-            }
+            // No scroll view: on macOS 15 borderless buttons inside one stopped taking clicks.
+            // The window's minimum width fits the most compact layout.
+            row(collapsed: Self.levels[level])
+                .background(GeometryReader { g in Color.clear.preference(key: RowWidthKey.self, value: g.size.width) })
+                .frame(width: geo.size.width, height: geo.size.height, alignment: .leading)
+                .clipped()
+                .onAppear {
+                    available = geo.size.width
+                    adjustLevel()
+                }
+                .onChange(of: geo.size.width) { _, width in
+                    available = width
+                    adjustLevel()
+                }
         }
         .onPreferenceChange(RowWidthKey.self) { width in
             measured["\(context)-\(level)"] = width
@@ -624,7 +624,7 @@ struct CollapsedGroup<Label: View, Content: View>: View {
     let title: String
     @ViewBuilder let label: Label
     @ViewBuilder let content: Content
-    @State private var presenter = PopoverPresenter()
+    @State private var shown = false
 
     init(title: String, @ViewBuilder label: () -> Label, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -634,7 +634,7 @@ struct CollapsedGroup<Label: View, Content: View>: View {
 
     var body: some View {
         Button {
-            presenter.toggle(HStack(alignment: .center, spacing: 6) { content }.padding(12))
+            shown.toggle()
         } label: {
             VStack(spacing: 4) {
                 label.frame(width: 28, height: 28)
@@ -644,55 +644,13 @@ struct CollapsedGroup<Label: View, Content: View>: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .background(PopoverAnchor(presenter: presenter))
-        .onDisappear { presenter.close() }
         .help(title)
         .accessibilityLabel(title)
         .accessibilityHint("Shows the \(title.lowercased()) options")
-    }
-}
-
-/// Shows a folded toolbar group in an AppKit popover. SwiftUI's `.popover` didn't present from
-/// the toolbar's scroll view on macOS 15, so the drop-down is driven directly.
-@MainActor
-final class PopoverPresenter {
-    weak var anchor: NSView?
-    private var popover: NSPopover?
-
-    func toggle<V: View>(_ content: V) {
-        if let popover, popover.isShown {
-            popover.performClose(nil)
-            return
+        .popover(isPresented: $shown, arrowEdge: .bottom) {
+            HStack(alignment: .center, spacing: 6) { content }
+                .padding(12)
         }
-        guard let anchor, anchor.window != nil else { return }
-        let p = NSPopover()
-        p.behavior = .transient
-        p.animates = false
-        let host = NSHostingController(rootView: content)
-        host.sizingOptions = .preferredContentSize
-        p.contentViewController = host
-        p.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .maxY)
-        popover = p
-    }
-
-    func close() {
-        popover?.close()
-        popover = nil
-    }
-}
-
-/// The AppKit view a `PopoverPresenter` shows its popover from.
-private struct PopoverAnchor: NSViewRepresentable {
-    let presenter: PopoverPresenter
-
-    func makeNSView(context: Context) -> NSView {
-        let view = NSView()
-        presenter.anchor = view
-        return view
-    }
-
-    func updateNSView(_ view: NSView, context: Context) {
-        presenter.anchor = view
     }
 }
 
