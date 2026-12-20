@@ -110,6 +110,7 @@ it the first time it opens:
    message, then confirm.
 
 Or remove the quarantine flag in Terminal: `xattr -dr com.apple.quarantine /Applications/Appaint.app`.
+Other problems? See [Troubleshooting](#troubleshooting).
 
 ## Requirements
 
@@ -256,6 +257,142 @@ These Paint features are not in Appaint ([why](docs/parity.md#missing)):
 
 - Text uses macOS fonts. Paint's default font, Segoe UI, is Microsoft's and isn't included.
 - Not notarized. Gatekeeper blocks the first launch until you allow it (see [Download](#download)).
+
+## Troubleshooting
+
+### Using Appaint
+
+<details>
+<summary><b>macOS says Appaint can't be opened, or that Apple couldn't verify it</b></summary>
+
+Appaint is ad hoc signed, not notarized, so Gatekeeper blocks the first launch. Open the app
+once and close the warning, then go to **System Settings > Privacy & Security** and click
+**Open Anyway** next to the Appaint message.
+
+</details>
+
+<details>
+<summary><b>macOS says Appaint is damaged and should be moved to the Trash</b></summary>
+
+The download is fine: macOS shows this for some quarantined apps that aren't notarized. Remove
+the quarantine flag and open it again:
+
+```sh
+xattr -dr com.apple.quarantine /Applications/Appaint.app
+```
+
+</details>
+
+<details>
+<summary><b>Appaint starts without a window</b></summary>
+
+Choose **File > New** (⌘N), or open a picture with **File > Open** (⌘O). Dropping an image on
+the Dock icon also opens it.
+
+</details>
+
+<details>
+<summary><b>My layers are gone after reopening a picture</b></summary>
+
+PNG, JPEG and the other formats store a single image, so saving flattens the layers. Appaint
+has no layered file format yet (see [Missing features](#missing-features)). Keep the window
+open while you still need the layers, or keep each layer as its own file.
+
+</details>
+
+<details>
+<summary><b>Transparent areas turned white after saving</b></summary>
+
+JPEG and BMP have no transparency, so Appaint puts the picture on white when saving in those
+formats. Save as PNG, TIFF, GIF or HEIC to keep transparency.
+
+</details>
+
+<details>
+<summary><b>A picture won't open</b></summary>
+
+Appaint opens PNG, JPEG, BMP, GIF, TIFF and HEIC pictures up to 30,000 pixels on a side. For
+other formats, open the file in Preview and export it as PNG first.
+
+</details>
+
+<details>
+<summary><b>Brushes ignore how hard I press</b></summary>
+
+Drawing tablets always use pressure. For a Force Touch trackpad, turn on **Use trackpad force
+for brush pressure** in **Appaint > Settings** (⌘,).
+
+</details>
+
+<details>
+<summary><b>Remove Background says “No subject found”</b></summary>
+
+Apple's Vision subject lift couldn't find a clear foreground subject in the active layer.
+It works best on photos with a distinct subject, such as a person, an animal or an object. Use
+the selection tools and Delete to remove the background by hand.
+
+</details>
+
+<details>
+<summary><b>Undo stops before the change I want to go back to</b></summary>
+
+History is capped to save memory. Raise **Undo history limit** in **Appaint > Settings**. The
+new limit applies to pictures you open after the change.
+
+</details>
+
+<details>
+<summary><b>Pressing a letter key switched tools</b></summary>
+
+While the canvas has focus, single keys pick tools as shortcuts (P pencil, B fill, T text, E
+eraser and so on, see [Keyboard shortcuts](#keyboard-shortcuts)). To type, use the Text tool:
+the text box takes the keys while it's open.
+
+</details>
+
+<details>
+<summary><b>macOS asks to find devices on the local network</b></summary>
+
+That's the Print dialog looking for printers. Allowing it only affects printer discovery, and
+Appaint works either way.
+
+</details>
+
+### Building and testing
+
+<details>
+<summary><b><code>xcodebuild</code> fails with “requires Xcode” or picks the wrong Xcode</b></summary>
+
+`xcode-select` points at the Command Line Tools. Prefix the commands with
+`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`, or switch for good with
+`sudo xcode-select -s /Applications/Xcode.app`.
+
+</details>
+
+<details>
+<summary><b>UI tests fail with “Timed out enabling automation mode”</b></summary>
+
+macOS needs your password once to let tests control the mouse. Run the tests from a terminal
+you can watch and enter it when asked, or run
+`sudo automationmodetool enable-automationmode-without-authentication` once.
+
+</details>
+
+<details>
+<summary><b>UI tests fail at random clicks or text boxes</b></summary>
+
+UI tests drive the real mouse and keyboard. Don't use the Mac while they run, and quit apps
+that may open windows or take focus during the run.
+
+</details>
+
+<details>
+<summary><b>CI fails at “Check the committed Xcode project is up to date”</b></summary>
+
+`project.yml` changed but `Appaint.xcodeproj` wasn't regenerated. Run `xcodegen generate` and
+commit the project.
+
+</details>
 
 ## Disclaimer
 
