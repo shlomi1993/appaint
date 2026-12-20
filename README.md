@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="App/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" alt="Appaint icon" width="128">
+  <img src="App/Resources/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" alt="Appaint icon" width="80">
 </p>
 
 <h1 align="center">Appaint</h1>
@@ -17,7 +17,7 @@
 
 <p align="center">
   <a href="https://github.com/shlomi1993/appaint/releases/latest"><img src="https://img.shields.io/github/v/release/shlomi1993/appaint?style=flat-square&label=latest&color=0A84FF" alt="Latest release"></a>
-  <a href="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml"><img src="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml"><img src="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
   <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat-square" alt="macOS 14 or later">
   <img src="https://img.shields.io/badge/Apple_silicon_%7C_Intel-universal-555?style=flat-square" alt="Universal: Apple silicon and Intel">
   <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 5.9 or later">
@@ -25,14 +25,19 @@
   <a href="docs/prompt.md"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?style=flat-square" alt="Built with Claude Code"></a>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/appaint-dark.png">
-    <img src="docs/screenshots/appaint-light.png" alt="Appaint: the toolbar, a picture on the canvas, and the status bar">
-  </picture>
-</p>
+<details name="screenshot" open>
+<summary><b>☀️ Light mode</b></summary>
+<br>
+<img src="docs/screenshots/appaint-light.png" alt="Appaint in light mode: the toolbar, a picture on the canvas, and the status bar">
+</details>
 
-<p align="center"><sub>The screenshot follows your GitHub theme. Both were drawn by the app itself.</sub></p>
+<details name="screenshot">
+<summary><b>🌙 Dark mode</b></summary>
+<br>
+<img src="docs/screenshots/appaint-dark.png" alt="Appaint in dark mode: the toolbar, a picture on the canvas, and the status bar">
+</details>
+
+<p align="center"><sub>Click Light mode or Dark mode to switch screenshots. Both were drawn by the app itself.</sub></p>
 
 > **The name:** MS Paint becomes A-paint, and A-paint plus App makes Appaint.
 
