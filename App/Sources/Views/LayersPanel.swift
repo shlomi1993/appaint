@@ -158,7 +158,7 @@ struct LayerThumbnail: View {
     let version: Int
 
     var body: some View {
-        Image(nsImage: Self.render(layer.bitmap, maxSize: CGSize(width: 112, height: 76)))
+        Image(nsImage: Self.cachedImage(for: layer, version: version))
             .resizable()
             .aspectRatio(contentMode: .fit)
             .background(Image(nsImage: Self.checker).resizable(resizingMode: .tile))
@@ -174,6 +174,18 @@ struct LayerThumbnail: View {
         NSRect(x: 0, y: 0, width: 4, height: 4).fill()
         NSRect(x: 4, y: 4, width: 4, height: 4).fill()
         return true
+    }
+
+    /// Rendered thumbnails by layer, reused until the pixels may have changed (`version`), so
+    /// re-renders for tool or color changes don't resample every layer.
+    @MainActor private static var cache: [UUID: (version: Int, size: PixelSize, image: NSImage)] = [:]
+
+    @MainActor static func cachedImage(for layer: Layer, version: Int) -> NSImage {
+        if let hit = cache[layer.id], hit.version == version, hit.size == layer.bitmap.size { return hit.image }
+        let image = render(layer.bitmap, maxSize: CGSize(width: 112, height: 76))
+        if cache.count > 256 { cache.removeAll() }
+        cache[layer.id] = (version, layer.bitmap.size, image)
+        return image
     }
 
     static func render(_ b: Bitmap, maxSize: CGSize) -> NSImage {

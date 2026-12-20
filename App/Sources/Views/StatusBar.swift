@@ -17,7 +17,7 @@ struct StatusBar: View {
             item("internaldrive", model.fileSize.map { ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file) } ?? "", label: "File size")
                 .frame(width: 100, alignment: .leading)
             Spacer(minLength: 8)
-            ZoomControls(model: model)
+            ZoomControls(model: model, zoom: model.zoomState)
         }
         .font(.system(size: 11))
         .monospacedDigit()
@@ -43,7 +43,8 @@ struct StatusBar: View {
 }
 
 struct ZoomControls: View {
-    @ObservedObject var model: EditorModel
+    let model: EditorModel
+    @ObservedObject var zoom: ZoomModel
 
     var body: some View {
         HStack(spacing: 6) {
@@ -54,12 +55,12 @@ struct ZoomControls: View {
                 Divider()
                 Button("Fit to window") { model.zoomToFit() }
             } label: {
-                Text(Self.format(model.zoom)).frame(width: 52, alignment: .trailing)
+                Text(Self.format(zoom.value)).frame(width: 52, alignment: .trailing)
             }
             .menuStyle(.borderlessButton)
             .fixedSize()
             .accessibilityLabel("Zoom level")
-            .accessibilityValue(Self.format(model.zoom))
+            .accessibilityValue(Self.format(zoom.value))
             Button {
                 model.zoomStep(-1)
             } label: {
@@ -70,13 +71,13 @@ struct ZoomControls: View {
             .accessibilityLabel("Zoom out")
             // Logarithmic slider: equal steps feel equal at every zoom.
             Slider(
-                value: Binding(get: { log2(model.zoom) }, set: { model.setZoom(pow(2, $0)) }),
+                value: Binding(get: { log2(zoom.value) }, set: { model.setZoom(pow(2, $0)) }),
                 in: log2(EditorModel.zoomRange.lowerBound)...log2(EditorModel.zoomRange.upperBound)
             )
             .frame(width: 130)
             .controlSize(.small)
             .accessibilityLabel("Zoom")
-            .accessibilityValue(Self.format(model.zoom))
+            .accessibilityValue(Self.format(zoom.value))
             Button {
                 model.zoomStep(1)
             } label: {

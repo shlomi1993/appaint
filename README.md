@@ -15,6 +15,21 @@ frameworks and drawn with original icons.
 
 Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
 
+## Download
+
+**[Download Appaint.dmg](https://github.com/shlomi1993/Appaint/releases/latest/download/Appaint.dmg)**
+(macOS 14 or later, Apple silicon and Intel). Other versions are listed on the
+[Releases](https://github.com/shlomi1993/Appaint/releases) page.
+
+Open the disk image and drag Appaint into Applications. The app is ad hoc signed, not notarized,
+so macOS blocks it the first time it opens:
+
+1. Open Appaint once and close the warning.
+2. In **System Settings > Privacy & Security**, click **Open Anyway** next to the Appaint
+   message, then confirm.
+
+Or remove the quarantine flag in Terminal: `xattr -dr com.apple.quarantine /Applications/Appaint.app`.
+
 Appaint is an independent project. It is not affiliated with or endorsed by Microsoft. It uses
 no Microsoft icons, bitmaps, fonts or sounds.
 
@@ -82,11 +97,10 @@ If `xcode-select` points at the Command Line Tools, prefix the commands with
 
 ```sh
 scripts/build-release.sh          # dist/Appaint-<version>.zip
-scripts/build-release.sh --dmg    # also dist/Appaint-<version>.dmg
+scripts/build-release.sh --dmg    # also dist/Appaint.dmg, the drag-to-install disk image
 ```
 
-The app is ad hoc signed, not notarized. The first time you open a downloaded copy, Control-click
-it in Finder and choose **Open**.
+The app is ad hoc signed, not notarized. See [Download](#download) for opening it the first time.
 
 ### Tests
 
@@ -183,7 +197,7 @@ These Paint features are not in Appaint ([why](docs/parity.md#missing)):
 ## Known limitations
 
 - Text uses macOS fonts. Paint's default font, Segoe UI, is Microsoft's and isn't included.
-- Not notarized. Gatekeeper asks for confirmation on first launch.
+- Not notarized. Gatekeeper blocks the first launch until you allow it (see [Download](#download)).
 
 ## License
 

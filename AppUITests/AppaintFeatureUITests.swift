@@ -162,6 +162,23 @@ final class AppaintFeatureUITests: XCTestCase {
         XCTAssertTrue(committed, "text committed as one undo step")
     }
 
+    func testSavingCommitsOpenTextBox() {
+        app.typeKey("0", modifierFlags: .command)
+        app.buttons["Text"].firstMatch.click()
+        point(40, 40).press(forDuration: 0.1, thenDragTo: point(300, 120))
+        let box = app.textViews.firstMatch
+        XCTAssertTrue(box.waitForExistence(timeout: 3), "text box appears")
+        box.click()
+        app.typeText("Saved")
+        XCTAssertTrue(waitFor { (box.value as? String) == "Saved" })
+        // ⌘S with the text box still open: the text goes into the picture before saving.
+        app.typeKey("s", modifierFlags: .command)
+        XCTAssertTrue(waitFor(timeout: 8) { self.app.sheets.count > 0 }, "Save panel")
+        app.sheets.firstMatch.buttons["Cancel"].firstMatch.click()
+        XCTAssertTrue(waitFor { self.app.sheets.count == 0 }, "save cancelled")
+        XCTAssertTrue(waitFor(timeout: 10) { self.menuHasItem("Edit", "Undo Text") }, "text committed before saving")
+    }
+
     func testEraserStrengthOption() {
         XCTAssertFalse(element("Eraser strength").exists, "only shown for the eraser")
         app.buttons["Eraser"].firstMatch.click()
