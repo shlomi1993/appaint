@@ -25,19 +25,14 @@
   <a href="docs/prompt.md"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?style=flat-square" alt="Built with Claude Code"></a>
 </p>
 
-<details name="screenshot" open>
-<summary><b>☀️ Light mode</b></summary>
-<br>
-<img src="docs/screenshots/appaint-light.png" alt="Appaint in light mode: the toolbar, a picture on the canvas, and the status bar">
-</details>
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/appaint-light.png" alt="Appaint in light mode: the toolbar, a picture on the canvas, and the status bar"><br><sub>☀️ Light mode</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/appaint-dark.png" alt="Appaint in dark mode: the toolbar, a picture on the canvas, the layers panel and the status bar"><br><sub>🌙 Dark mode</sub></td>
+  </tr>
+</table>
 
-<details name="screenshot">
-<summary><b>🌙 Dark mode</b></summary>
-<br>
-<img src="docs/screenshots/appaint-dark.png" alt="Appaint in dark mode: the toolbar, a picture on the canvas, and the status bar">
-</details>
-
-<p align="center"><sub>Click Light mode or Dark mode to switch screenshots. Both were drawn by the app itself.</sub></p>
+<p align="center"><sub>Both screenshots were drawn by the app itself.</sub></p>
 
 > **The name:** MS Paint becomes A-paint, and A-paint plus App makes Appaint.
 
