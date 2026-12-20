@@ -4,6 +4,8 @@ A native macOS paint app modeled on the modern Windows 11 Paint (the 2023+ versi
 transparency, dark mode and the compact toolbar). Same layout and behavior, built with Apple's
 frameworks and drawn with original icons.
 
+**The name:** MS Paint becomes A-paint, and A-paint plus App makes Appaint.
+
 ![Appaint in light mode](docs/screenshots/appaint-light.png)
 
 <details>
