@@ -56,6 +56,8 @@ final class EditorModel: ObservableObject {
     /// Which color slot a left click on the palette sets (Paint's Color 1 / Color 2).
     @Published var activeSlot: ColorSlot = .primary
     @Published var isRemovingBackground = false
+    /// UI tests size each window once (see `DocumentWindow`).
+    var didSizeTestWindow = false
 
     enum ColorSlot { case primary, secondary }
 

@@ -99,25 +99,27 @@ final class AppaintUITests: XCTestCase {
 
     func testLaunchShowsPaintLayout() {
         XCTAssertTrue(canvasDescription.hasPrefix("1152 by 648 pixels, 1 layer"), canvasDescription)
-        for label in ["Pencil", "Fill", "Text", "Eraser", "Color picker", "Magnifier", "Crop", "Edit colors", "Layers"] {
+        for label in ["Pencil", "Fill", "Text", "Eraser", "Color picker", "Magnifier", "Crop", "Layers"] {
             XCTAssertTrue(button(label).exists, "\(label) button")
         }
-        XCTAssertTrue(button("Color 1, #000000").exists)
-        XCTAssertTrue(button("Color 2, #FFFFFF").exists)
+        // The colors group may be folded into a drop-down in the test window.
+        for label in ["Color 1, #000000", "Color 2, #FFFFFF", "Edit colors"] {
+            XCTAssertTrue(app.toolbarHas(label), "\(label) button")
+        }
         XCTAssertTrue(app.descendants(matching: .any)["Status bar"].exists)
     }
 
     func testChangeColors() {
-        app.descendants(matching: .any)["Red"].firstMatch.click()
-        XCTAssertTrue(button("Color 1, #ED1C24").waitForExistence(timeout: 3), "palette click sets color 1")
+        app.clickToolbarControl("Red")
+        XCTAssertTrue(waitFor { self.app.toolbarHas("Color 1, #ED1C24") }, "palette click sets color 1")
         // Make color 2 active, then pick blue for it.
-        button("Color 2, #FFFFFF").click()
-        app.descendants(matching: .any)["Turquoise"].firstMatch.click()
-        XCTAssertTrue(button("Color 2, #00A2E8").waitForExistence(timeout: 3), "active slot receives the palette color")
+        app.clickToolbarControl("Color 2, #FFFFFF")
+        app.clickToolbarControl("Turquoise")
+        XCTAssertTrue(waitFor { self.app.toolbarHas("Color 2, #00A2E8") }, "active slot receives the palette color")
         // X swaps the colors while the canvas has focus.
         click(5, 5)
         app.typeKey("x", modifierFlags: [])
-        XCTAssertTrue(button("Color 1, #00A2E8").waitForExistence(timeout: 3), "X swaps")
+        XCTAssertTrue(waitFor { self.app.toolbarHas("Color 1, #00A2E8") }, "X swaps")
     }
 
     func testAddLayerUndoRedo() {
@@ -136,20 +138,20 @@ final class AppaintUITests: XCTestCase {
         setCanvasSize(width: 240, height: 160)
 
         // Fill the white canvas with red.
-        app.descendants(matching: .any)["Red"].firstMatch.click()
-        button("Fill").click()
+        app.clickToolbarControl("Red")
+        app.clickToolbarControl("Fill")
         click(10, 10)
 
         // A black rectangle outline, committed with Return.
-        app.descendants(matching: .any)["Black"].firstMatch.click()
-        button("Rectangle").click()
+        app.clickToolbarControl("Black")
+        app.clickToolbarControl("Rectangle")
         drag((40, 30), (140, 110))
         app.typeKey(.return, modifierFlags: [])
 
         // A pencil line on a new layer.
         app.typeKey("n", modifierFlags: [.command, .shift])
         XCTAssertTrue(waitFor { self.canvasDescription.contains("2 layers") })
-        button("Pencil").click()
+        app.clickToolbarControl("Pencil")
         drag((170, 20), (220, 140))
 
         // Undo the line, then redo it.

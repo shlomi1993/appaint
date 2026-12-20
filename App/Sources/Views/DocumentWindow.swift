@@ -40,6 +40,13 @@ struct DocumentWindow: View {
                 model.hostDocument = NSDocumentController.shared.document(for: window)
                 window.tabbingMode = .preferred
                 if SnapshotSupport.isAutomatedRun { window.isRestorable = false }
+                // UI tests run in a window that fits CI's 1024×768 screen, so they see the same
+                // (partly folded) toolbar locally and on CI.
+                if SnapshotSupport.isUITesting, !model.didSizeTestWindow {
+                    model.didSizeTestWindow = true
+                    window.setContentSize(NSSize(width: 1000, height: 680))
+                    window.center()
+                }
             }
         )
         .onAppear {
