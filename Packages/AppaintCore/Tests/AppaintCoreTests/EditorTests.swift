@@ -76,6 +76,9 @@ final class EditorTests: XCTestCase {
 
     func testEveryBrushStrokeIsUndoable() {
         for kind in BrushKind.allCases {
+            // A blank canvas each time: a stroke over pixels that already have its color changes
+            // nothing, so it adds no undo step.
+            editor = Editor(document: Document(size: PixelSize(width: 100, height: 80)))
             assertUndoable(kind.displayName) {
                 editor.selectBrush(kind)
                 editor.drag([P(10, 40), P(50, 30), P(90, 45)])
