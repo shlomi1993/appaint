@@ -173,6 +173,7 @@ enum AboutPanel {
     @MainActor static func show() {
         let credits = NSAttributedString(
             string: "A raster paint app for macOS modeled on the layout and behavior of the classic Windows paint program.\n"
+                + "Independent project. Not affiliated with or endorsed by Microsoft or Apple.\n"
                 + "Icons are SF Symbols or original artwork. MIT License.",
             attributes: [.font: NSFont.systemFont(ofSize: 11), .foregroundColor: NSColor.secondaryLabelColor])
         NSApp.orderFrontStandardAboutPanel(options: [.applicationName: "Appaint", .credits: credits])
