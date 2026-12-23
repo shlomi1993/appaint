@@ -42,5 +42,24 @@ jobs:
           $(cd dist && shasum -a 256 Appaint.dmg "Appaint-$version.zip")
           \`\`\`
           NOTES
-          gh release create "$GITHUB_REF_NAME" dist/Appaint.dmg "dist/Appaint-$version.zip" \
-            --title "Appaint $version" --notes-file notes.md --generate-notes --verify-tag
+          files=(dist/Appaint.dmg "dist/Appaint-$version.zip")
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # Publishing the same version again: rename files with the same name instead of
+            # replacing them, which would lose their download counts.
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$GITHUB_REF_NAME" \
+              --jq '.assets[] | "\(.id) \(.created_at[:10]) \(.name)"' |
+              while read -r id day name; do
+                for file in "${files[@]}"; do
+                  if [ "$(basename "$file")" = "$name" ]; then
+                    gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/assets/$id" \
+                      -f name="old-$day-$name" --silent </dev/null
+                  fi
+                done
+              done
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}"
+            # The existing notes stay. Print the new checksums so they can be updated.
+            cat notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+              --title "Appaint $version" --notes-file notes.md --generate-notes --verify-tag
+          fi
