@@ -5,22 +5,21 @@
 <h1 align="center">Appaint</h1>
 
 <p align="center">
-  <b>The modern Windows 11 Paint, rebuilt as a native Mac app.</b><br>
+  <b>A native Mac paint app inspired by Windows 11 Paint.</b><br>
   Layers, transparency, dark mode and the compact toolbar, in Swift, SwiftUI and AppKit.
 </p>
 
 <p align="center">
   <a href="https://github.com/shlomi1993/appaint/releases/latest/download/Appaint.dmg">
-    <img src="https://img.shields.io/badge/Download_for_macOS-Appaint.dmg-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Download Appaint.dmg for macOS" height="48">
+    <img src="https://img.shields.io/badge/Download_for_macOS-Appaint.dmg-0A84FF?style=for-the-badge" alt="Download Appaint.dmg for macOS" height="48">
   </a>
 </p>
 
 <p align="center">
   <a href="https://github.com/shlomi1993/appaint/releases/latest"><img src="https://img.shields.io/github/v/release/shlomi1993/appaint?style=flat-square&label=latest&color=0A84FF" alt="Latest release"></a>
+  <a href="https://github.com/shlomi1993/appaint/releases"><img src="https://img.shields.io/github/downloads/shlomi1993/appaint/total?style=flat-square&label=downloads&color=0A84FF" alt="Total downloads"></a>
   <a href="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml"><img src="https://github.com/shlomi1993/appaint/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-555?style=flat-square" alt="macOS 14 or later">
-  <img src="https://img.shields.io/badge/Apple_silicon_%7C_Intel-universal-555?style=flat-square" alt="Universal: Apple silicon and Intel">
-  <img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat-square&logo=swift&logoColor=white" alt="Swift 5.9 or later">
+  <a href="#build-and-run"><img src="https://img.shields.io/badge/Swift-5.9%2B-F05138?style=flat-square" alt="Swift 5.9 or later"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/shlomi1993/appaint?style=flat-square&color=555" alt="MIT license"></a>
   <a href="docs/prompt.md"><img src="https://img.shields.io/badge/built_with-Claude_Code-D97757?style=flat-square" alt="Built with Claude Code"></a>
 </p>
@@ -33,8 +32,6 @@
 </table>
 
 <p align="center"><sub>Both screenshots were drawn by the app itself.</sub></p>
-
-> **The name:** MS-Paint becomes A-paint (Microsoft to Apple), and A-paint plus App (or Apple) makes **Appaint**.
 
 Appaint was built end to end by Claude Code from [this prompt](docs/prompt.md).
 
@@ -398,9 +395,13 @@ commit the project.
 
 ## Disclaimer
 
-Appaint is an independent project. It is not affiliated with or endorsed by Microsoft. It uses
-no Microsoft icons, bitmaps, fonts or sounds: the layout and behavior are imitated, the assets
-are original.
+Appaint is an independent project. It is not affiliated with or endorsed by Microsoft or
+Apple. It uses no Microsoft icons, bitmaps, fonts or sounds: the layout and behavior are imitated,
+and the icons are Apple's SF Symbols or original artwork.
+
+Microsoft and Windows are trademarks of the Microsoft group of companies. Apple, Mac and macOS are
+trademarks of Apple Inc. They are used here only to describe what the app is modeled on and what it
+runs on.
 
 ## License
 
